@@ -1,107 +1,106 @@
-# bulbul-arena
+# Bulbul Arena
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Hono, TRPC, and more.
+**Blind-preference arena + torture suite for Sarvam's Bulbul v4 Pro.**
+Built for the **Sarvam Year-End Hackathon (Dec 25–30, 2026)** — main track: **Beta Testers**.
 
-## Features
+We push Bulbul v4 Pro's new voices to the limit across Indian languages, score them with blind human votes (Bradley–Terry Elo) and Saaras round-trip metrics, and turn every failure into a reproducible **bug card** for the Sarvam team.
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Router** - File-based routing with full type safety
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **tRPC** - End-to-end type-safe APIs
-- **Bun** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **SQLite/Turso** - Database engine
+- 📄 Full build plan, spec, architecture & eval design: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md)
+- 🎯 Track: Beta Testers — Bulbul v4 Pro
+- 🧪 Products: **Bulbul** (TTS) · **Saaras** (STT round-trip) · **Sarvam 105B** (explain / suggested fix)
 
-## Getting Started
+## Status (scaffold)
 
-First, install the dependencies:
+- [x] Monorepo scaffolded with `create-better-t-stack` (Bun + TanStack Router + Hono + tRPC + Drizzle/SQLite)
+- [x] Build plan / spec / eval design in `docs/BUILD_PLAN.md`
+- [x] DB schema for models, prompts, runs, auto-evals, votes, MOS, bug reports
+- [x] Seed corpus: 18 prompts (6 categories × 3 languages) in `corpus/prompts.json`
+- [ ] `packages/harness`: Sarvam clients, runner, metrics, Elo, bug cards
+- [ ] Web pages: `/`, `/arena`, `/bugs`, `/methodology`
+- [ ] Run corpus → collect ratings → deploy → demo
+
+## Stack
+
+- **Monorepo:** Bun workspaces (from `create-better-t-stack` 3.49.7)
+- **Web:** TanStack Router + React 19 + Vite + Tailwind 4 (`apps/web`, port 3001)
+- **Server:** Hono on Bun (`apps/server`, port 3000)
+- **API:** tRPC v11 (`packages/api`)
+- **DB:** SQLite / LibSQL + Drizzle ORM (`packages/db`)
+- **Env:** varlock typed schemas (`apps/server/.env.schema`)
+
+## Quickstart
 
 ```bash
 bun install
-```
 
-## Database Setup
+# 1. Fill env (apps/server/.env) — get a key from https://indus.sarvam.ai/key-management
+#    and the Bulbul v4 Pro model id + voice list from the hackathon Discord.
+#    Then regenerate typed env:
+bun run env:generate
 
-This project uses SQLite with Drizzle ORM.
-
-1. SQLite stores data in a local file, so no database server is needed. Applying the schema creates the file `DATABASE_URL` points to.
-
-2. Update your `.env` file in the `apps/server` directory with the appropriate connection details if needed.
-
-3. Apply the schema to your database:
-
-```bash
+# 2. Create the local SQLite schema
 bun run db:push
-```
 
-Then, run the development server:
-
-```bash
+# 3. Run web + server
 bun run dev
+#    web  → http://localhost:3001
+#    API  → http://localhost:3000  (tRPC at /trpc)
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
+### Environment variables (`apps/server/.env`)
 
-## UI Customization
+| Var | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLite file, default `file:../../local.db` |
+| `SARVAM_API_KEY` | Indus API key (`indus.sarvam.ai/key-management`) |
+| `SARVAM_BASE_URL` | `https://api.sarvam.ai` |
+| `BULBUL_MODEL_PRO` | Bulbul v4 Pro model id — **from Discord** |
+| `BULBUL_MODEL_BASELINE` | Best public Bulbul model id for A/B comparison |
+| `SAARAS_MODEL` | Saaras STT model for round-trip WER |
+| `SARVAM_105B_MODEL` | `sarvam-105b` (failure explainer / fix) |
+| `RATER_SALT` | Salt for hashing rater ids |
 
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
-
-Import shared components like this:
-
-```tsx
-import { Button } from "@bulbul-arena/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation. Run `bun run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-Bun's automatic env loading is disabled in `bunfig.toml`. The framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Project Structure
+## Repo layout
 
 ```
-bulbul-arena/
-├── apps/
-│   ├── web/         # Frontend application (React + TanStack Router)
-│   └── server/      # Backend API (Hono, TRPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   └── db/          # Database schema & queries
+apps/
+  web/                TanStack Router UI (routes: /, /arena, /bugs, /methodology, /studio)
+  server/             Hono app: /trpc/*, /clips/:file, /api/health
+packages/
+  api/                tRPC routers: scoreboard, arena, bugs, runs, mos
+  db/                 Drizzle schema (src/schema/arena.ts) + LibSQL client
+  ui/                 shared UI components
+  config/             shared tsconfig
+corpus/
+  prompts.json        seed prompts (expand to 60: 6 categories × 3 languages)
+data/
+  clips/              WAV clips (run_id.wav) — committed for deploy
+  reports/            bug_cards.json / .md, results.csv
+docs/
+  BUILD_PLAN.md       end-to-end plan: spec, architecture, evals, 5-day timeline
 ```
 
-## Available Scripts
+## Eval design in one screen
 
-- `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
-- `bun run dev:server`: Start only the server
-- `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
-- `bun run db:generate`: Generate database client/types
-- `bun run db:migrate`: Run database migrations
-- `bun run db:studio`: Open database studio UI
+- **Categories:** `code-mix`, `names-places`, `numbers-money`, `emotion`, `long-narration`, `conversation`
+- **Auto-eval:** Saaras round-trip WER/CER, critical-token accuracy (₹ / dates / names / OTP), tag leaks, leading silence, clipping, duration drift, latency → composite score + flagged bugs
+- **Human eval:** blind A/B preference votes → Bradley–Terry Elo with bootstrap 95% CI, per language × use-case; attention checks; Krippendorff α
+- **Bug cards:** reproducible IDs, evidence clips, severity P0–P2, suggested fix (Sarvam 105B) → pasted into the official feedback form
+
+Every number on the scoreboard gets a definition, a sample size (`n`), and a confidence interval. See `docs/BUILD_PLAN.md` §4.
+
+## Hackathon checklist
+
+- [ ] Public repo · commits on 5 distinct days
+- [ ] 3 verified products in code: `bulbul`, `saaras`, `sarvam-105b`
+- [ ] Live link + README + 60–90 s demo video
+- [ ] 2 social posts tagging @SarvamAI + @SarvamForDevs (submitted via the site)
+- [ ] 2 detailed feedback forms (Tally) using the bug cards
+- [ ] Main track **Beta Testers** picked at final submission (details on Discord before Dec 30)
+
+## References that shaped the format
+
+- VoxClash TTS 2.0 — Deccan Benchmarks (per-language, per-use-case boards)
+- Cekura Voice Arena ("best by line", reasons, "how we tested")
+- Devpost Voice Arena (auto-test → detect → fix → re-test loop)
+- ElevenLabs Warsaw grand prize (branching sci-fi audiobook) & Worldwide winner `gibberlink`

@@ -1,0 +1,186 @@
+{
+  "version": "0.1.0-seed",
+  "note": "Seed corpus: 1 prompt per category per language (6 categories × 3 languages). Expand to 60 (10 per category) before running the full arena. Prompt ids are immutable; never edit text in place — add a new id.",
+  "prompts": [
+    {
+      "id": "CM-HI-001",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "support",
+      "text": "भाई, आज का payment ₹1,250 हो गया है, please confirm कर दो।",
+      "tags": ["code-mix", "currency"],
+      "difficulty": 2,
+      "notes": "Hinglish + ₹ amount inside a Hindi sentence"
+    },
+    {
+      "id": "CM-EN-001",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "Bro, please check my order, आज आ रहा है क्या?",
+      "tags": ["code-mix", "question"],
+      "difficulty": 2,
+      "notes": "English framed sentence with a Hindi clause"
+    },
+    {
+      "id": "CM-TA-001",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "support",
+      "text": "Anna, இன்றைய payment ₹850 done ஆயிடுச்சு, please confirm பண்ணுங்க.",
+      "tags": ["code-mix", "currency"],
+      "difficulty": 2,
+      "notes": "Tanglish call-centre line with ₹ amount"
+    },
+    {
+      "id": "NP-HI-001",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "appointment",
+      "text": "डॉ. वेंकटराघवन श्री बालाजी नर्सिंग होम, कोयंबटूर से बात कर रहे हैं।",
+      "tags": ["person", "place"],
+      "difficulty": 3,
+      "notes": "Long Indian name + place"
+    },
+    {
+      "id": "NP-EN-001",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "Call Dr. Venkataraghavan at Shree Balaji Nursing Home, Coimbatore, before 5:30 p.m.",
+      "tags": ["person", "place", "time"],
+      "difficulty": 3,
+      "notes": "Same name/place in English-India context"
+    },
+    {
+      "id": "NP-TA-001",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "டாக்டர் வெங்கடராகவன், ஸ்ரீ பாலாஜி நர்சிங் ஹோம், கோயம்புத்தூரில் இருந்து பேசுகிறார்.",
+      "tags": ["person", "place"],
+      "difficulty": 3,
+      "notes": "Tamil rendering of the name/place test"
+    },
+    {
+      "id": "NM-HI-001",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "आपका ₹2,549 का बिल 15 दिसंबर 2026 तक जमा करें।",
+      "tags": ["currency", "date"],
+      "difficulty": 2,
+      "notes": "₹ amount + date inside Hindi sentence"
+    },
+    {
+      "id": "NM-EN-001",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "Your OTP is 4 8 2 7 1 5, valid for 120 seconds. Please do not share it.",
+      "tags": ["otp", "digits"],
+      "difficulty": 3,
+      "notes": "Digit-string reading"
+    },
+    {
+      "id": "NM-TA-001",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "உங்கள் ₹2,549 கட்டணம் 15 டிசம்பர் 2026 க்குள் செலுத்தவும்.",
+      "tags": ["currency", "date"],
+      "difficulty": 2,
+      "notes": "₹ amount + date in Tamil"
+    },
+    {
+      "id": "EM-HI-001",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "support",
+      "text": "मैंने कहा शांत रहो! यह इनवॉइस अभी तक पेंडिंग क्यों है?",
+      "tags": ["angry"],
+      "difficulty": 2,
+      "notes": "Angry agent; tests shout/emphasis"
+    },
+    {
+      "id": "EM-EN-001",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Wait — really? You actually fixed it? Thank you so much!",
+      "tags": ["happy", "surprise"],
+      "difficulty": 2,
+      "notes": "Excited/surprised span"
+    },
+    {
+      "id": "EM-TA-001",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "support",
+      "text": "நான் சொன்னேன் அமைதியா இரு! இந்த invoice இன்னும் pending ஏன்?",
+      "tags": ["angry"],
+      "difficulty": 2,
+      "notes": "Angry + code-mix"
+    },
+    {
+      "id": "LN-HI-001",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "नई दिल्ली में आज सुबह से हल्की बारिश हो रही है। मौसम विभाग ने शाम तक तेज़ हवाओं की चेतावनी दी है, इसलिए लोगों को सुरक्षित रहने की सलाह दी गई है।",
+      "tags": ["news", "long"],
+      "difficulty": 2,
+      "notes": "Two-sentence news bulletin"
+    },
+    {
+      "id": "LN-EN-001",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "The city council approved a new budget for road repairs on Monday. Work will begin next month, starting with the eastern suburbs, and is expected to finish before the monsoon.",
+      "tags": ["news", "long"],
+      "difficulty": 2,
+      "notes": "Two-sentence news bulletin"
+    },
+    {
+      "id": "LN-TA-001",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "இன்று காலை சென்னையில் லேசான மழை பெய்தது. வானிலை ஆய்வு மையம் மாலைக்குள் பலத்த காற்று வீசக்கூடும் என எச்சரிக்கை விடுத்துள்ளது.",
+      "tags": ["news", "long"],
+      "difficulty": 2,
+      "notes": "Two-sentence news bulletin"
+    },
+    {
+      "id": "CV-HI-001",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "SPEAKER_1: नमस्ते, मैं आपका बिल भेज रहा हूँ।\nSPEAKER_2: कितना है?\nSPEAKER_1: ₹2,549 है, आज शाम तक जमा कर दें।\nSPEAKER_2: ठीक है, मैं कर देता हूँ।",
+      "tags": ["dialogue", "2-speaker"],
+      "difficulty": 3,
+      "notes": "4-turn dialogue; speaker voices must differ"
+    },
+    {
+      "id": "CV-EN-001",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "SPEAKER_1: Hello, this is your bank calling about a recent transaction.\nSPEAKER_2: Yes, what happened?\nSPEAKER_1: We detected a payment of ₹4,200 to a new merchant. Did you make it?\nSPEAKER_2: No, I didn't. Please block the card.",
+      "tags": ["dialogue", "2-speaker"],
+      "difficulty": 3,
+      "notes": "4-turn dialogue with a ₹ amount"
+    },
+    {
+      "id": "CV-TA-001",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: வணக்கம், உங்கள் appointment நாளை காலை 10 மணிக்கு.\nSPEAKER_2: சரி, மறக்காமல் வருவேன்.\nSPEAKER_1: ₹500 advance கட்டணம் செலுத்த வேண்டும்.\nSPEAKER_2: இப்போதே செலுத்துகிறேன்.",
+      "tags": ["dialogue", "2-speaker"],
+      "difficulty": 3,
+      "notes": "4-turn code-mix dialogue with ₹ amount"
+    }
+  ]
+}
