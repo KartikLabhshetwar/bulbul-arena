@@ -1,10 +1,14 @@
 /** Composite score + standard failure flags. See docs/EVALS.md §2.5–2.6. */
 
 export interface ScoreThresholds {
-  /** Flag above this WER (P0). */
+  /** P0 transcript flag when WER is above this AND CER is above cerFlag. */
   werFlag: number;
-  /** Flag above this WER (P1). */
+  /** P1 transcript flag when WER is above this AND CER is above cerHigh. */
   werHigh: number;
+  /** CER corroboration required with a high WER (P0). */
+  cerFlag: number;
+  /** CER corroboration required with a medium WER (P1). */
+  cerHigh: number;
   /** Flag leading silence above this (P1). */
   leadingSilenceMs: number;
   /** Flag clipping above this % (P1). */
@@ -16,6 +20,9 @@ export interface ScoreThresholds {
 export const DEFAULT_THRESHOLDS: ScoreThresholds = {
   werFlag: 0.15,
   werHigh: 0.08,
+  // WER alone over-flags Indic outputs (word joins/splits, date order): require CER too.
+  cerFlag: 0.12,
+  cerHigh: 0.08,
   leadingSilenceMs: 800,
   clippingPct: 0.5,
   durationDriftPct: 25,
@@ -68,6 +75,7 @@ export interface FlagInput {
   namesOk: boolean | null;
   tagLeak: boolean | null;
   wer: number;
+  cer: number;
   leadingSilenceMs: number;
   clippingPct: number;
   durationDriftPct?: number | null;
@@ -84,8 +92,8 @@ export function flagRun(input: FlagInput, thresholds: ScoreThresholds = DEFAULT_
   if (input.numbersOk === false) flags.push("wrong_number");
   if (input.namesOk === false) flags.push("wrong_name");
   if (input.tagLeak === true) flags.push("tag_leak");
-  if (input.wer > thresholds.werFlag) flags.push("high_wer");
-  else if (input.wer > thresholds.werHigh) flags.push("mid_wer");
+  if (input.wer > thresholds.werFlag && input.cer > thresholds.cerFlag) flags.push("high_wer");
+  else if (input.wer > thresholds.werHigh && input.cer > thresholds.cerHigh) flags.push("mid_wer");
   if (input.leadingSilenceMs > thresholds.leadingSilenceMs) flags.push("leading_silence");
   if (input.clippingPct > thresholds.clippingPct) flags.push("clipping");
   if ((input.durationDriftPct ?? 0) > thresholds.durationDriftPct) flags.push("duration_drift");

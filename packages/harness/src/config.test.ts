@@ -37,13 +37,17 @@ describe("loadConfig", () => {
       BULBUL_MODEL_PRO: "bulbul:v4-pro",
       BULBUL_MODEL_BASELINE: "bulbul:v4-flash",
       SAARAS_MODEL: "saaras:v4",
-      SARVAM_105B_MODEL: "sarvam-105b",
+      SAARAS_MODE: "transcribe",
+      SARVAM_105B_MODEL: "sarvam-105b-conversations",
       HARNESS_CONCURRENCY: "99",
       HARNESS_SAMPLE_RATE: "24000",
     });
     expect(cfg.models.pro.modelId).toBe("bulbul:v4-pro");
+    expect(loadConfig({}).sttMode).toBe("auto");
+    expect(loadConfig({ SAARAS_MODE: "bogus" }).sttMode).toBe("auto");
     expect(cfg.models.baseline.isBaseline).toBe(true);
     expect(cfg.sttModel).toBe("saaras:v4");
+    expect(cfg.sttMode).toBe("transcribe");
     expect(cfg.concurrency).toBe(8);
     expect(cfg.speechSampleRate).toBe(24000);
     expect(cfg.baseUrl).toBe("https://api.sarvam.ai");

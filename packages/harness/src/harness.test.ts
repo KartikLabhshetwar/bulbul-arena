@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { buildJudgeMessages, parseJudgeJson } from "./bugcards";
-import { median, runIdFor, type SynthesisParams } from "./run";
+import { median, resolveSttMode, runIdFor, type SynthesisParams } from "./run";
 import { resultsToCsv, bugCardsToMarkdown, type ResultRow } from "./reports";
 import { chatCompletion, synthesizeSpeech, transcribeSpeech, SarvamHttpError } from "./sarvam";
 
@@ -23,6 +23,25 @@ describe("runIdFor", () => {
     expect(runIdFor("NM-HI-001", "bulbul:v4-flash", "aparna_hi_customer", params)).not.toBe(id1);
     expect(runIdFor("NM-HI-001", "bulbul:v4-pro", "shubh_hi_ecomm", params)).not.toBe(id1);
     expect(runIdFor("NM-HI-001", "bulbul:v4-pro", "aparna_hi_customer", { ...params, pace: 1.2 })).not.toBe(id1);
+  });
+});
+
+describe("resolveSttMode", () => {
+  test("auto: en-IN transcribe, pure Indic transcribe, code-mixed Indic codemix", () => {
+    expect(resolveSttMode("auto", "hi-IN", "भाई, आज का payment ₹1,250 हो गया है, please confirm कर दो।")).toBe("codemix");
+    expect(resolveSttMode("auto", "ta-IN", "Anna, இன்றைய payment ₹850 done ஆயிடுச்சு, please confirm பண்ணுங்க.")).toBe("codemix");
+    expect(resolveSttMode("auto", "hi-IN", "आपका ₹2,549 का बिल 15 दिसंबर 2026 तक जमा करें।")).toBe("transcribe");
+    expect(resolveSttMode("auto", "ta-IN", "உங்கள் ₹2,549 கட்டணம் 15 டிசம்பர் 2026 க்குள் செலுத்தவும்.")).toBe("transcribe");
+    expect(resolveSttMode("auto", "en-IN", "Bro, please check my order, aaj aa raha hai kya?")).toBe("transcribe");
+    // SPEAKER labels do not count as Latin content
+    expect(resolveSttMode("auto", "hi-IN", "SPEAKER_1: नमस्ते\nSPEAKER_2: कितना है?")).toBe("transcribe");
+    // control tags do not count as Latin content either
+    expect(resolveSttMode("auto", "hi-IN", "मैंने कहा <whisper> शांत रहो")).toBe("transcribe");
+  });
+
+  test("explicit mode overrides auto", () => {
+    expect(resolveSttMode("codemix", "en-IN", "Hello there")).toBe("codemix");
+    expect(resolveSttMode("verbatim", "hi-IN", "नमस्ते")).toBe("verbatim");
   });
 });
 

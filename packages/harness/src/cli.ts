@@ -3,7 +3,7 @@ import { createDb } from "@bulbul-arena/db";
 import { HELP_TEXT, parseArgs } from "./args";
 import { loadConfig } from "./config";
 import { exportReports } from "./reports";
-import { runHarness } from "./run";
+import { regradeAll, runHarness } from "./run";
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -13,6 +13,16 @@ async function main() {
   }
   const cfg = loadConfig();
   const db = createDb({ DATABASE_URL: cfg.databaseUrl });
+
+  if (args.regrade) {
+    const summary = await regradeAll(db, cfg, !args.noJudge);
+    const exported = await exportReports(db);
+    console.log(
+      `Regraded ${summary.regraded} evals (${summary.skipped} skipped) · ` +
+        `Bug cards: ${summary.bugsCreated} new · Reports → ${exported.resultsPath}`,
+    );
+    return;
+  }
 
   if (args.reportOnly) {
     const exported = await exportReports(db);

@@ -65,8 +65,8 @@ corpus → select slice → (dedupe by run_id) → TTS (per turn for dialogues) 
 - **Dialogue prompts** (`category: "conversation"`): `parseDialogue()` splits `SPEAKER_n:` turns; `SPEAKER_1` uses the primary voice, `SPEAKER_2` the secondary (falls back to primary if none configured); per-turn WAVs are concatenated with `concatWavs` (same sample rate, mono PCM16).
 - **Sarvam calls (shapes from docs.sarvam.ai, fetched Dec 25 2026):**
   - TTS `POST /text-to-speech` → `{text, language_code, model, speaker?, pace, pitch, loudness, temperature, speech_sample_rate, output_audio_codec:"wav", enable_preprocessing}` → `{audios: [base64]}`. Sample rate fixed at **22050 Hz**, `enable_preprocessing: false` for all runs (comparability).
-  - STT `POST /speech-to-text` (multipart) → `file`, `model=saaras:v4`, `language_code`, `mode=transcribe`, `keyterms` (JSON array of critical names/latin terms, ≤ 50).
-  - Chat `POST /v2/chat/completions` → `{model: "sarvam-105b", messages, temperature: 0.1, max_tokens}`.
+  - STT `POST /speech-to-text` (multipart) → `file`, `model=saaras:v4`, `language_code`, `mode` chosen per prompt by `resolveSttMode` (`auto`: `codemix` when an Indic prompt contains Latin words — English words stay Latin, Indic native, numbers digits; `transcribe` otherwise and for en-IN; override with `SAARAS_MODE`), `keyterms` (JSON array of critical names/latin terms, ≤ 50; v4 only).
+  - Judge `POST /v2/chat/completions` → `{model: "sarvam-105b-conversations", messages, temperature: 0.1, max_tokens}` — same 105B weights, reasoning always off (the flagship `sarvam-105b` reasons by default and can burn the token budget before answering).
 - **Retries:** transient failures (network, 429, 5xx) retried 3× with exponential backoff; 4xx bubbles up. One failed job never aborts the run — it is logged and counted.
 - **Concurrency:** `HARNESS_CONCURRENCY` (default 3, clamp 1–8) via an async worker pool.
 
@@ -117,7 +117,8 @@ Loaded from `apps/server/.env` (varlock schema in `apps/server/.env.schema`, git
 | `BULBUL_MODEL_PRO` | harness | **confirm exact id from Discord** (default `bulbul:v4-pro`) |
 | `BULBUL_MODEL_BASELINE` | harness | default `bulbul:v4-flash` |
 | `SAARAS_MODEL` | harness | default `saaras:v4` |
-| `SARVAM_105B_MODEL` | harness | default `sarvam-105b` |
+| `SAARAS_MODE` | harness | default `auto` (per-prompt choice); or force `transcribe`/`translate`/`verbatim`/`translit`/`codemix` |
+| `SARVAM_105B_MODEL` | harness | default `sarvam-105b-conversations` |
 | `BULBUL_PRO_VOICES_JSON` | harness | per-language `{primary, secondary}` override for the pro model (from Discord voice guide) |
 | `BULBUL_BASELINE_VOICES_JSON` | harness | same for baseline; defaults are v4-flash personas from the docs (hi: `aparna_hi_customer` / `shubh_hi_ecomm`, en: `shubh_enhi_banking` / `sanchita_en_companion`; ta: model default) |
 | `HARNESS_CONCURRENCY` | harness | default 3 (1–8) |

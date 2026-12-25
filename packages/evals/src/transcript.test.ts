@@ -55,6 +55,26 @@ describe("evaluateTranscript", () => {
     expect(r.wer).toBe(0);
   });
 
+  test("word-spelled OTP and time still match critical tokens", () => {
+    const otp = evaluateTranscript({
+      promptText: "Your OTP is 4 8 2 7 1 5, valid for 120 seconds. Please do not share it.",
+      language: "en-IN",
+      transcript: "Your OTP is four eight two seven one five, valid for one hundred and twenty seconds. Please do not share it.",
+    });
+    expect(otp.numbersOk).toBe(true);
+    expect(otp.criticalTokenAcc).toBe(1);
+    expect(otp.wer).toBe(0);
+
+    const time = evaluateTranscript({
+      promptText: "Call Dr. Venkataraghavan at Shree Balaji Nursing Home, Coimbatore, before 5:30 p.m.",
+      language: "en-IN",
+      critical: ["Venkataraghavan", "Shree Balaji", "Coimbatore"],
+      transcript: "Call Dr. Venkataraghavan, At Shree Balaji Nursing Home, Coimbatore Before five THIRTY PM.",
+    });
+    expect(time.numbersOk).toBe(true);
+    expect(time.namesOk).toBe(true);
+  });
+
   test("conversation prompts ignore SPEAKER labels in the reference", () => {
     const prompt = "SPEAKER_1: नमस्ते, मैं आपका बिल भेज रहा हूँ।\nSPEAKER_2: कितना है?";
     const r = evaluateTranscript({

@@ -1,3 +1,8 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+import { eq } from "drizzle-orm";
+
 import {
   autoEvals,
   bugReports,
@@ -7,8 +12,8 @@ import {
 } from "@bulbul-arena/db";
 import { DEFAULT_THRESHOLDS, flagRun, type FailureReason, type Severity } from "@bulbul-arena/evals";
 
-import type { HarnessConfig } from "./config";
-import { chatCompletion, type ChatMessage } from "./sarvam";
+import { REPO_ROOT, type HarnessConfig } from "./config";
+import { chatCompletion, transcribeSpeech, type ChatMessage } from "./sarvam";
 
 const SEVERITY_TITLES: Record<FailureReason, string> = {
   wrong_number: "Numbers / amounts misread",
@@ -24,6 +29,9 @@ const SEVERITY_TITLES: Record<FailureReason, string> = {
 export function buildJudgeMessages(input: {
   promptText: string;
   transcript: string;
+  /** Saaras `verbatim` transcript: keeps spoken numbers as words, so it separates TTS
+   *  misreading from STT digit/script formatting artifacts. */
+  verbatimTranscript?: string;
   flags: FailureReason[];
   modelId: string;
   voice: string;
@@ -38,13 +46,16 @@ export function buildJudgeMessages(input: {
       content:
         "You write concise, factual bug reports for a text-to-speech evaluation. " +
         "Return STRICT JSON only with keys: title (<=90 chars), explanation (<=220 chars), suggested_fix (<=220 chars). " +
-        "Do not invent audio observations beyond the supplied metrics; say what the transcript shows.",
+        "Do not invent audio observations beyond the supplied metrics; say what the transcript shows. " +
+        "`verbatim_transcript` keeps spoken numbers as words: if it matches the prompt while `transcript` differs, " +
+        "the audio was correct and the mismatch is an STT digit/script formatting bug — say which stage failed.",
     },
     {
       role: "user",
       content: JSON.stringify({
         prompt: input.promptText,
         transcript: input.transcript,
+        ...(input.verbatimTranscript ? { verbatim_transcript: input.verbatimTranscript } : {}),
         flags: input.flags,
         model: input.modelId,
         voice: input.voice,
@@ -83,6 +94,7 @@ export function parseJudgeJson(content: string): {
 
 export interface BugCardsResult {
   created: number;
+  removed: number;
   p0: number;
   p1: number;
 }
@@ -103,8 +115,10 @@ export async function buildBugCards(
   const existingIds = new Set(existingBugs.map((b) => b.bugId));
 
   let created = 0;
+  let removed = 0;
   let p0 = 0;
   let p1 = 0;
+  const flaggedBugIds = new Set<string>();
 
   for (const ev of evals) {
     const run = runById.get(ev.runId);
@@ -117,6 +131,7 @@ export async function buildBugCards(
         namesOk: ev.namesOk,
         tagLeak: ev.tagLeak,
         wer: ev.wer ?? 1,
+        cer: ev.cer ?? 0,
         leadingSilenceMs: ev.leadingSilenceMs ?? 0,
         clippingPct: ev.clippingPct ?? 0,
         durationDriftPct: ev.durationDriftPct,
@@ -126,9 +141,28 @@ export async function buildBugCards(
     if (!flags.severity) continue;
 
     const bugId = `BUG-${run.runId}`;
+    flaggedBugIds.add(bugId);
     if (existingIds.has(bugId)) continue;
 
     const transcript = ev.transcript ?? "";
+    let verbatimTranscript: string | undefined;
+    if (run.audioPath) {
+      const clipPath = path.join(REPO_ROOT, run.audioPath);
+      if (existsSync(clipPath)) {
+        try {
+          const clip = new Uint8Array(readFileSync(clipPath));
+          const v = await transcribeSpeech(cfg, {
+            audio: clip,
+            model: cfg.sttModel,
+            languageCode: prompt.language,
+            mode: "verbatim",
+          });
+          verbatimTranscript = v.transcript;
+        } catch (err) {
+          opts.log?.(`  verbatim check failed for ${prompt.promptId}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+    }
     const firstFlag = flags.flags[0];
     let title = `${firstFlag ? SEVERITY_TITLES[firstFlag] : "Flagged TTS failure"} (${prompt.promptId})`;
     let explanation = "";
@@ -141,6 +175,7 @@ export async function buildBugCards(
           messages: buildJudgeMessages({
             promptText: prompt.text,
             transcript,
+            ...(verbatimTranscript ? { verbatimTranscript } : {}),
             flags: flags.flags,
             modelId: run.modelId,
             voice: run.voiceId,
@@ -173,7 +208,10 @@ export async function buildBugCards(
         promptId: prompt.promptId,
         runId: run.runId,
         expected: prompt.text,
-        actual: `Transcript: ${transcript}${explanation ? `\n${explanation}` : ""}`,
+        actual:
+          `Transcript: ${transcript}` +
+          (verbatimTranscript ? `\nVerbatim: ${verbatimTranscript}` : "") +
+          (explanation ? `\n${explanation}` : ""),
         suggestedFix: suggestedFix || `Investigate ${flags.flags.join(", ")} on ${run.modelId} (voice: ${run.voiceId}).`,
         status: "open",
         createdAt: new Date().toISOString(),
@@ -185,5 +223,12 @@ export async function buildBugCards(
     else p1++;
   }
 
-  return { created, p0, p1 };
+  // Card is a derived view of current evals: drop cards whose run no longer trips a flag.
+  for (const bug of existingBugs) {
+    if (flaggedBugIds.has(bug.bugId)) continue;
+    await db.delete(bugReports).where(eq(bugReports.bugId, bug.bugId));
+    removed++;
+  }
+
+  return { created, removed, p0, p1 };
 }

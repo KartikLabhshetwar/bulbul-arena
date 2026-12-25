@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 
 import {
   autoEvals,
+  bugReports,
   models as modelsTable,
   prompts as promptsTable,
   runs as runsTable,
@@ -19,6 +20,8 @@ import {
   evaluateTranscript,
   extractCriticalTokens,
   parseDialogue,
+  stripControlTags,
+  stripSpeakerLabels,
 } from "@bulbul-arena/evals";
 
 import type { RunArgs } from "./args";
@@ -29,6 +32,7 @@ import {
   REPO_ROOT,
   type HarnessConfig,
   type ModelKey,
+  type SttMode,
   type VoicePair,
 } from "./config";
 import { exportReports } from "./reports";
@@ -54,6 +58,28 @@ export function loadCorpus(file = CORPUS_PATH): CorpusPrompt[] {
   return raw.prompts;
 }
 
+/** Upsert the corpus prompts into the DB so prompt edits apply to runs and regrades. */
+export async function syncPrompts(db: Database, corpus: CorpusPrompt[]): Promise<number> {
+  for (const p of corpus) {
+    const values = {
+      promptId: p.id,
+      category: p.category,
+      language: p.language,
+      useCase: p.useCase,
+      text: p.text,
+      tagsJson: JSON.stringify(p.tags ?? []),
+      criticalJson: JSON.stringify(p.critical ?? []),
+      difficulty: p.difficulty ?? 1,
+      notes: p.notes ?? null,
+    };
+    await db
+      .insert(promptsTable)
+      .values(values)
+      .onConflictDoUpdate({ target: promptsTable.promptId, set: values });
+  }
+  return corpus.length;
+}
+
 export interface SynthesisParams {
   speechSampleRate: number;
   temperature: number;
@@ -75,6 +101,23 @@ export function runIdFor(
     .update([promptId, modelId, primaryVoice, paramsJson].join("|"))
     .digest("hex")
     .slice(0, 12);
+}
+
+/**
+ * Pick the Saaras output mode for one prompt so the transcript script matches the prompt script:
+ *  - English-India prompts -> transcribe
+ *  - Indic prompts that use Latin words (Hinglish/Tanglish) -> codemix
+ *  - pure native-script prompts -> transcribe
+ */
+export function resolveSttMode(
+  configured: SttMode,
+  language: string,
+  promptText: string,
+): Exclude<SttMode, "auto"> {
+  if (configured !== "auto") return configured;
+  if (/^en\b/i.test(language)) return "transcribe";
+  const text = stripSpeakerLabels(stripControlTags(promptText));
+  return /[A-Za-z]{2,}/.test(text) ? "codemix" : "transcribe";
 }
 
 export function median(values: number[]): number | null {
@@ -147,22 +190,7 @@ export async function runHarness(
   }
 
   if (!args.dryRun) {
-    for (const p of selected) {
-      await db
-        .insert(promptsTable)
-        .values({
-          promptId: p.id,
-          category: p.category,
-          language: p.language,
-          useCase: p.useCase,
-          text: p.text,
-          tagsJson: JSON.stringify(p.tags ?? []),
-          criticalJson: JSON.stringify(p.critical ?? []),
-          difficulty: p.difficulty ?? 1,
-          notes: p.notes ?? null,
-        })
-        .onConflictDoNothing();
-    }
+    await syncPrompts(db, corpus);
     for (const key of args.models) {
       const model = cfg.models[key];
       await db
@@ -284,7 +312,7 @@ export async function runHarness(
       audio,
       model: cfg.sttModel,
       languageCode: prompt.language,
-      mode: "transcribe",
+      mode: resolveSttMode(cfg.sttMode, prompt.language, prompt.text),
       ...(keyterms.length > 0 ? { keyterms } : {}),
     });
 
@@ -405,13 +433,105 @@ export async function runHarness(
   const driftCount = await recalcDurationDrifts(db);
   log(`Runs: ${ran} ran, ${skipped} skipped, ${failed} failed · drift updated on ${driftCount} evals`);
 
+  // --force re-evaluated runs: rebuild bug cards from scratch so judge text matches new evals.
+  if (args.force) await db.delete(bugReports);
   const bugResult = await buildBugCards(db, cfg, { useJudge: !args.noJudge, log });
-  log(`Bug cards: ${bugResult.created} new (${bugResult.p0} P0, ${bugResult.p1} P1)`);
+  log(`Bug cards: ${bugResult.created} new (${bugResult.p0} P0, ${bugResult.p1} P1), ${bugResult.removed} removed`);
 
   const exported = await exportReports(db);
   log(`Reports → ${exported.resultsPath} · ${exported.bugJsonPath} · ${exported.bugMdPath}`);
 
   return { planned: jobs.length, ran, skipped, failed };
+}
+
+/**
+ * Recompute every eval from the stored clip + transcript using the current normalization,
+ * score and flag code. No Sarvam API calls — used after eval-code changes. Bug cards are
+ * rebuilt from scratch so stale judge text never survives.
+ */
+export async function regradeAll(
+  db: Database,
+  cfg: HarnessConfig,
+  useJudge: boolean,
+): Promise<{ regraded: number; skipped: number; bugsCreated: number; bugsRemoved: number }> {
+  await syncPrompts(db, loadCorpus());
+  const [prompts, runs, evals] = await Promise.all([
+    db.select().from(promptsTable),
+    db.select().from(runsTable),
+    db.select().from(autoEvals),
+  ]);
+  const promptById = new Map(prompts.map((p) => [p.promptId, p]));
+  const evalByRun = new Map(evals.map((e) => [e.runId, e]));
+
+  let regraded = 0;
+  let skipped = 0;
+
+  for (const run of runs) {
+    const ev = evalByRun.get(run.runId);
+    const prompt = promptById.get(run.promptId);
+    if (!ev || !prompt) {
+      skipped++;
+      continue;
+    }
+    const clipPath = path.join(REPO_ROOT, run.audioPath ?? "");
+    if (run.audioPath === null || !existsSync(clipPath)) {
+      skipped++;
+      continue;
+    }
+    const audioStats = analyzeWav(new Uint8Array(readFileSync(clipPath)));
+    const transcriptEval = evaluateTranscript({
+      promptText: prompt.text,
+      language: prompt.language,
+      critical: JSON.parse(prompt.criticalJson ?? "[]") as string[],
+      transcript: ev.transcript ?? "",
+    });
+    const scored = compositeScore({
+      criticalTokenAcc: transcriptEval.criticalTokenAcc,
+      wer: transcriptEval.wer,
+      leadingSilenceMs: audioStats.leadingSilenceMs,
+      clippingPct: audioStats.clippingPct,
+      durationDriftPct: ev.durationDriftPct,
+    });
+    let sttLatencyMs: number | undefined;
+    try {
+      const prev = JSON.parse(ev.detailsJson ?? "{}") as { sttLatencyMs?: number };
+      sttLatencyMs = prev.sttLatencyMs;
+    } catch {
+      sttLatencyMs = undefined;
+    }
+    await db
+      .update(autoEvals)
+      .set({
+        wer: transcriptEval.wer,
+        cer: transcriptEval.cer,
+        criticalTokenAcc: transcriptEval.criticalTokenAcc,
+        numbersOk: transcriptEval.numbersOk,
+        namesOk: transcriptEval.namesOk,
+        tagLeak: transcriptEval.tagLeak,
+        leadingSilenceMs: Math.round(audioStats.leadingSilenceMs),
+        trailingSilenceMs: Math.round(audioStats.trailingSilenceMs),
+        clippingPct: audioStats.clippingPct,
+        score: scored.score,
+        detailsJson: JSON.stringify({
+          edits: transcriptEval.edits,
+          criticalTokens: transcriptEval.criticalTokens,
+          ops: transcriptEval.ops,
+          audio: {
+            peak: audioStats.peak,
+            rmsDb: audioStats.rmsDb,
+            silenceRatioPct: audioStats.silenceRatioPct,
+          },
+          ...(sttLatencyMs !== undefined ? { sttLatencyMs } : {}),
+        }),
+      })
+      .where(eq(autoEvals.runId, run.runId));
+    regraded++;
+  }
+
+  await recalcDurationDrifts(db);
+  await db.delete(bugReports);
+  const bugResult = await buildBugCards(db, cfg, { useJudge });
+  return { regraded, skipped, bugsCreated: bugResult.created, bugsRemoved: bugResult.removed };
 }
 
 /** Median-duration drift per prompt + score recompute. Returns number of evals touched. */

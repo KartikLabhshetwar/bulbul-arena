@@ -27,6 +27,7 @@ export interface HarnessConfig {
   baseUrl: string;
   models: Record<ModelKey, ModelConfig>;
   sttModel: string;
+  sttMode: SttMode;
   chatModel: string;
   databaseUrl: string;
   speechSampleRate: number;
@@ -76,6 +77,14 @@ export function parseVoicesMap(raw: string | undefined): VoiceMap | null {
  * references it relative to apps/server (`file:../../local.db`). Resolve any relative
  * `file:` URL against the repo root so the harness works from any cwd.
  */
+const STT_MODES = ["auto", "transcribe", "translate", "verbatim", "translit", "codemix"] as const;
+export type SttMode = (typeof STT_MODES)[number];
+
+function parseSttMode(raw: string | undefined): SttMode {
+  const value = raw?.trim();
+  return STT_MODES.find((m) => m === value) ?? "auto";
+}
+
 export function resolveDatabaseUrl(raw: string | undefined, repoRoot: string): string {
   const value = raw?.trim() || "file:../../local.db";
   if (!value.startsWith("file:")) return value;
@@ -114,7 +123,12 @@ export function loadConfig(
       },
     },
     sttModel: env.SAARAS_MODEL?.trim() || "saaras:v4",
-    chatModel: env.SARVAM_105B_MODEL?.trim() || "sarvam-105b",
+    // `auto` picks codemix for code-mixed prompts and transcribe for single-script prompts
+    // (see resolveSttMode in run.ts). Set SAARAS_MODE to force one mode for all prompts.
+    sttMode: parseSttMode(env.SAARAS_MODE),
+    // `sarvam-105b` reasons by default and can burn the whole token budget; the conversations
+    // variant is the same 105B model with reasoning always off, which is right for JSON bug cards.
+    chatModel: env.SARVAM_105B_MODEL?.trim() || "sarvam-105b-conversations",
     databaseUrl: resolveDatabaseUrl(env.DATABASE_URL, repoRoot),
     speechSampleRate: num(env.HARNESS_SAMPLE_RATE, 22050),
     concurrency: Math.min(8, Math.max(1, num(env.HARNESS_CONCURRENCY, 3))),

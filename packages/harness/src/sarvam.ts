@@ -113,7 +113,8 @@ export async function transcribeSpeech(
     form.set("model", req.model);
     form.set("language_code", req.languageCode);
     form.set("mode", req.mode ?? "transcribe");
-    if (req.keyterms && req.keyterms.length > 0) {
+    // Sarvam docs: keyterms is only supported by saaras:v4
+    if (req.keyterms && req.keyterms.length > 0 && /v4\b/.test(req.model)) {
       form.set("keyterms", JSON.stringify(req.keyterms.slice(0, 50)));
     }
     const res = await fetch(`${cfg.baseUrl}/speech-to-text`, {

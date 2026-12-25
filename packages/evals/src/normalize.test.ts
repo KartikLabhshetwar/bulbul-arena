@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  convertNumberWords,
   extractControlTags,
   graphemes,
   normalizeText,
@@ -21,9 +22,9 @@ describe("toAsciiDigits", () => {
 });
 
 describe("normalizeText", () => {
-  test("handles currency, grouping and punctuation in Hindi", () => {
+  test("handles currency, grouping, punctuation and date order in Hindi", () => {
     expect(normalizeText("आपका ₹2,549 का बिल 15 दिसंबर 2026 तक जमा करें।")).toBe(
-      "आपका rs 2549 का बिल 15 दिसंबर 2026 तक जमा करें",
+      "आपका rs 2549 का बिल दिसंबर 15 2026 तक जमा करें",
     );
   });
 
@@ -41,6 +42,22 @@ describe("normalizeText", () => {
 
   test("strips zero-width characters and punctuation", () => {
     expect(normalizeText("Hello\u200b,  world! (test)")).toBe("hello world test");
+  });
+
+  test("p.m. / a.m. collapse to pm / am", () => {
+    expect(normalizeText("before 5:30 p.m.")).toBe("before 5 30 pm");
+    expect(normalizeText("at 9 a.m.")).toBe("at 9 am");
+    expect(normalizeText("at 9 AM")).toBe("at 9 am");
+  });
+
+  test("English number words become digits", () => {
+    expect(convertNumberWords("four eight two seven one five")).toBe("4 8 2 7 1 5");
+    expect(convertNumberWords("one hundred and twenty seconds")).toBe("120 seconds");
+    expect(convertNumberWords("before five thirty pm")).toBe("before 5 30 pm");
+    expect(convertNumberWords("twenty five")).toBe("25");
+    expect(convertNumberWords("two lakh fifty thousand")).toBe("250000");
+    expect(convertNumberWords("two thousand five hundred")).toBe("2500");
+    expect(convertNumberWords("please do not share it")).toBe("please do not share it");
   });
 
   test("tokenize splits a normalised string", () => {

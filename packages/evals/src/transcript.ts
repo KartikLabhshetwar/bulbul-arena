@@ -1,6 +1,7 @@
 import { extractCriticalTokens, matchCriticalTokens, type CriticalToken } from "./critical";
 import { characterErrorRate, wordErrorRate } from "./distance";
 import {
+  canonicalTokens,
   extractControlTags,
   graphemes,
   normalizeText,
@@ -55,11 +56,11 @@ export function evaluateTranscript(input: TranscriptEvalInput): TranscriptEval {
   const refRaw = referenceText(input.promptText);
   const refNorm = normalizeText(refRaw);
   const hypNorm = normalizeText(input.transcript);
-  const refTokens = tokenize(refNorm);
-  const hypTokens = tokenize(hypNorm);
+  const refTokens = canonicalTokens(refRaw);
+  const hypTokens = canonicalTokens(input.transcript);
 
   const wordRes = wordErrorRate(refTokens, hypTokens);
-  const charRes = characterErrorRate(graphemes(refNorm), graphemes(hypNorm));
+  const charRes = characterErrorRate(graphemes(refTokens.join(" ")), graphemes(hypTokens.join(" ")));
 
   const specs = extractCriticalTokens({
     text: input.promptText,
@@ -71,7 +72,7 @@ export function evaluateTranscript(input: TranscriptEvalInput): TranscriptEval {
   const tags = extractControlTags(input.promptText);
   let tagLeak: boolean | null = null;
   if (tags.length > 0) {
-    const hypSet = new Set(hypTokens);
+    const hypSet = new Set(tokenize(hypNorm));
     tagLeak = tags.some((t) => hypSet.has(normalizeText(t.word)));
   }
 

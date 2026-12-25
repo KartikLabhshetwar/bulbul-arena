@@ -18,7 +18,7 @@ describe("extractCriticalTokens", () => {
       text: "Your OTP is 4 8 2 7 1 5, valid for 120 seconds. Please do not share it.",
       language: "en-IN",
     });
-    expect(specs.some((s) => s.kind === "otp" && s.normalized === "4 8 2 7 1 5")).toBe(true);
+    expect(specs.some((s) => s.kind === "otp" && s.normalized === "482715")).toBe(true);
     expect(specs.some((s) => s.kind === "number" && s.normalized === "120")).toBe(true);
     // English-India prompts do not mine every Latin word
     expect(specs.some((s) => s.kind === "latin")).toBe(false);

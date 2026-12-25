@@ -9,6 +9,7 @@ export interface RunArgs {
   dryRun: boolean;
   noJudge: boolean;
   reportOnly: boolean;
+  regrade: boolean;
   voiceOverrides: Record<string, string>;
   help: boolean;
 }
@@ -25,6 +26,7 @@ Usage: bun run harness -- [options]
   --force                        Re-synthesise even if a clip + eval already exist
   --dry-run                      Print the planned runs, no API calls
   --no-judge                     Skip the Sarvam 105B explanation step for bug cards
+  --regrade                      Recompute evals from stored clips + transcripts (no Sarvam calls)
   --report                       Only rebuild data/reports/* from the database
   --help                         Show this help`;
 
@@ -38,6 +40,7 @@ export function parseArgs(argv: string[]): RunArgs {
     dryRun: false,
     noJudge: false,
     reportOnly: false,
+    regrade: false,
     voiceOverrides: {},
     help: false,
   };
@@ -86,6 +89,9 @@ export function parseArgs(argv: string[]): RunArgs {
         break;
       case "--report":
         args.reportOnly = true;
+        break;
+      case "--regrade":
+        args.regrade = true;
         break;
       case "--help":
       case "-h":

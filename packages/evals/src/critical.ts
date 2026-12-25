@@ -1,4 +1,4 @@
-import { normalizeText, stripControlTags, tokenize } from "./normalize";
+import { normalizeText, stripControlTags, stripSpeakerLabels, tokenize } from "./normalize";
 
 export type CriticalKind = "amount" | "number" | "percent" | "otp" | "name" | "latin";
 
@@ -29,7 +29,7 @@ export interface CriticalExtractionInput {
  * dates/times (digits) and explicitly annotated names — out of a prompt.
  */
 export function extractCriticalTokens(input: CriticalExtractionInput): CriticalTokenSpec[] {
-  const text = stripControlTags(input.text);
+  const text = stripSpeakerLabels(stripControlTags(input.text));
   const out: CriticalTokenSpec[] = [];
   const seen = new Set<string>();
 

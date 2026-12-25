@@ -9,7 +9,7 @@ We want to know **where Bulbul v4 Pro breaks, how often, and whether it sounds b
 
 | Construct | Operationalised as | Threat to validity |
 |---|---|---|
-| **Intelligibility** | Saaras v4 round-trip transcript vs prompt: WER, CER, critical-token accuracy | Round-trip measures TTS **+** STT; STT errors inflate WER. Mitigation: `keyterms`, consistent STT model/mode, lower-bound interpretation |
+| **Intelligibility** | Saaras v4 round-trip transcript vs prompt: WER, CER, critical-token accuracy | Round-trip measures TTS **+** STT; STT errors inflate WER. Mitigation: per-prompt STT mode (`auto`: `codemix` for code-mixed Indic prompts, `transcribe` for single-script), `keyterms`, currency/date canonicalisation, CER-corroborated WER flags, verbatim cross-check on bug cards |
 | **Meaning preserved** | Numbers / ₹ amounts / dates / OTP / names all survive | Valid alternate readings (e.g. "two thousand…") count as errors — conservative, documented |
 | **Code-mix fidelity** | Latin tokens inside Indic sentences survive | STT may transliterate; tested via `codemix` mode toggle (stretch) |
 | **Expressiveness** | Emotion/tag tests: tag words not spoken; human emotion match; blind preference | Single-line text has no ground-truth audio; use relative comparisons + human raters |
@@ -43,10 +43,14 @@ Run per clip by `evaluateTranscript()` + `analyzeWav()`; stored in `auto_evals`.
 
 1. Unicode **NFC**, lowercase, strip zero-width/soft-hyphen characters.
 2. Map Devanagari/Bengali/Gurmukhi/Gujarati/Odia/Tamil/Telugu/Kannada/Malayalam digits → ASCII (`toAsciiDigits`).
-3. Currency: `₹`, `Rs`, `Rs.`, `INR`, `rupee(s)` → `rs`. `%` → `percent`.
+3. Currency: `₹`, `Rs`, `Rs.`, `INR`, `rupee(s)`, and spoken rupee words in supported languages (Hindi रुपये, Tamil ரூபீஸ்/ருபீஸ், …) → `rs`. `%` → `percent`. `p.m.`/`a.m.` → `pm`/`am`.
 4. Remove thousands separators inside numbers, looping to handle Indian grouping (`2,54,900` → `254900`).
-5. Everything that is not a letter (`\p{L}`), combining mark (`\p{M}`), digit (`\p{N}`), or space → space; collapse whitespace.
-6. Prompt-only transforms before WER: strip `<tag>` / `[TAG]` control markup (`stripControlTags`) and `SPEAKER_n:` labels (`stripSpeakerLabels`).
+5. Spoken abbreviations: `Dr.` / `डॉ.` / `डॉक्टर` → `doctor`.
+6. Everything that is not a letter (`\p{L}`), combining mark (`\p{M}`), digit (`\p{N}`), or space → space; collapse whitespace.
+7. English number words → digits (`one hundred and twenty` → `120`, `four eight two seven one five` → `4 8 2 7 1 5`). Runs of ≥4 single-digit tokens collapse into one number (`482715`), matching how ASR writes OTPs.
+8. Dates canonicalised to month-then-day (`15 December 2026` and `December 15, 2026` → `december 15 2026`) using the corpus language month lists (en/hi/ta).
+9. Lossy ASR conventions excluded from the **WER/CER token stream** (`canonicalTokens`): the spoken currency markers `rs`/`percent` are dropped (position before/after the number is a transcription convention); the digits are still scored through critical tokens. CER is computed on `canonicalTokens.join(" ")`.
+10. Prompt-only transforms before WER: strip `<tag>` / `[TAG]` control markup (`stripControlTags`) and `SPEAKER_n:` labels (`stripSpeakerLabels`); speaker labels are also stripped before critical-token extraction so `SPEAKER_1` never yields a phantom critical `1`.
 
 Reference tokens and graphemes are then compared with the transcript's.
 
@@ -95,17 +99,21 @@ All components are stored (`details_json`, `auto_evals` columns); the score is a
 | `wrong_number` | `numbersOk === false` | **P0** |
 | `wrong_name` | `namesOk === false` | **P0** |
 | `tag_leak` | `tagLeak === true` | **P0** |
-| `high_wer` | `wer > 0.15` | **P0** |
-| `mid_wer` | `0.08 < wer ≤ 0.15` | P1 |
+| `high_wer` | `wer > 0.15` **and** `cer > 0.12` | **P0** |
+| `mid_wer` | `wer > 0.08` **and** `cer > 0.08` (not already P0) | P1 |
 | `leading_silence` | `leadingSilenceMs > 800` | P1 |
 | `clipping` | `clippingPct > 0.5` | P1 |
 | `duration_drift` | `durationDriftPct > 25` | P1 |
 
-P0 = meaning broken (wrong number/name/tag spoken / badly wrong transcript). P1 = quality/timing issue. Thresholds are constants in `packages/evals/src/score.ts` (`DEFAULT_THRESHOLDS`) and are printed on `/methodology`.
+P0 = meaning broken (wrong number/name/tag spoken / badly wrong transcript). P1 = quality/timing issue. WER-based flags require CER corroboration because Indic word split/join differences inflate WER while leaving character content nearly intact (e.g. `கோயம்புத்தூரில் இருந்து` vs `கோயம்புத்தூரிலிருந்து`: WER .22, CER .06); direct critical-token failures stay standalone P0. Thresholds are constants in `packages/evals/src/score.ts` (`DEFAULT_THRESHOLDS`) and are printed on `/methodology`.
 
 ### 3.6 Bug cards
 
-Every flagged run becomes `BUG-<run_id>`: expected (prompt), actual (transcript + 105B explanation), flags, model, voice, language, suggested fix. Sarvam 105B writes a ≤ 90-char title, ≤ 220-char explanation and ≤ 220-char fix as strict JSON; if the call fails the card falls back to a deterministic title. Cards are exported to `data/reports/bug_cards.{json,md}` and (2 of them) pasted into the official feedback form.
+Every flagged run becomes `BUG-<run_id>`: expected (prompt), actual (transcript + verbatim cross-check + 105B explanation), flags, model, voice, language, suggested fix. Before asking the judge, the harness re-transcribes the clip with Saaras `mode=verbatim` (keeps spoken numbers as words) and gives both transcripts to the judge, so the card states whether the TTS or the STT stage failed. This caught a real case: a `₹850` Tanglish prompt where the audio said "எண்ணூற்று ஐம்பது" (850) but Saaras digit mode returned `₹250` — an STT digit-normalisation bug, not a TTS misread. Sarvam 105B writes a ≤ 90-char title, ≤ 220-char explanation and ≤ 220-char fix as strict JSON; if the call fails the card falls back to a deterministic title. Cards are a derived view of current evals (stale cards are pruned) and are exported to `data/reports/bug_cards.{json,md}`; the top cards go into the official feedback form.
+
+### 3.7 Re-grading after eval-code changes
+
+`bun run harness -- --regrade` recomputes every eval from the stored clip + transcript with the current normalization/score/flag code (no Sarvam TTS/STT calls), syncs corpus prompts into the DB, recalculates duration drift, rebuilds bug cards (105B judge + verbatim check only on flagged runs) and re-exports reports. Stored raw transcripts are never rewritten, so regrading is reproducible and auditable.
 
 ## 4. Human evaluation
 

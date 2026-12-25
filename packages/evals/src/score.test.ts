@@ -41,7 +41,7 @@ describe("compositeScore", () => {
 });
 
 describe("flagRun", () => {
-  const clean = { numbersOk: true, namesOk: true, tagLeak: false, wer: 0.01, leadingSilenceMs: 100, clippingPct: 0 };
+  const clean = { numbersOk: true, namesOk: true, tagLeak: false, wer: 0.01, cer: 0.01, leadingSilenceMs: 100, clippingPct: 0 };
 
   test("clean run has no flags", () => {
     expect(flagRun(clean)).toEqual({ flags: [], severity: null });
@@ -54,12 +54,18 @@ describe("flagRun", () => {
   });
 
   test("high WER is P0, medium WER is P1", () => {
-    const high = flagRun({ ...clean, wer: 0.2 });
+    const high = flagRun({ ...clean, wer: 0.2, cer: 0.2 });
     expect(high.severity).toBe("P0");
     expect(high.flags).toContain("high_wer");
-    const mid = flagRun({ ...clean, wer: 0.1 });
+    const mid = flagRun({ ...clean, wer: 0.1, cer: 0.1 });
     expect(mid.severity).toBe("P1");
     expect(mid.flags).toContain("mid_wer");
+  });
+
+  test("high WER without CER corroboration is not flagged (Indic word split/join artifacts)", () => {
+    const r = flagRun({ ...clean, wer: 0.22, cer: 0.06 });
+    expect(r.flags).toEqual([]);
+    expect(r.severity).toBeNull();
   });
 
   test("artifacts are P1", () => {
@@ -69,7 +75,7 @@ describe("flagRun", () => {
   });
 
   test("thresholds are configurable", () => {
-    expect(flagRun({ ...clean, wer: 0.1 }, { ...DEFAULT_THRESHOLDS, werHigh: 0.2 }).flags).toEqual([]);
+    expect(flagRun({ ...clean, wer: 0.1, cer: 0.1 }, { ...DEFAULT_THRESHOLDS, werHigh: 0.2 }).flags).toEqual([]);
   });
 });
 

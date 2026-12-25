@@ -71,7 +71,8 @@ bun run harness -- --report                  # rebuild data/reports/*
 | `BULBUL_PRO_VOICES_JSON` | Per-language `{primary,secondary}` speaker map for v4 Pro (from Discord voice guide) |
 | `BULBUL_BASELINE_VOICES_JSON` | Same for baseline; defaults are v4-flash personas (hi/en-IN) and model default for ta-IN |
 | `SAARAS_MODEL` | Saaras STT model for round-trip WER (default `saaras:v4`) |
-| `SARVAM_105B_MODEL` | `sarvam-105b` (failure explainer / fix) |
+| `SARVAM_105B_MODEL` | `sarvam-105b-conversations` (same 105B, reasoning off — failure explainer / fix) |
+| `SAARAS_MODE` | STT output mode, default `auto` — `codemix` for code-mixed Indic prompts, `transcribe` for single-script (`--regrade` re-scores stored clips offline) |
 | `RATER_SALT` | Salt for hashing rater ids |
 | `HARNESS_CONCURRENCY` / `HARNESS_SAMPLE_RATE` / `HARNESS_TIMEOUT_MS` | harness tuning (3 / 22050 / 120000) |
 
