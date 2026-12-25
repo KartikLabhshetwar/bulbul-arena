@@ -4,7 +4,7 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "sonner";
 
-import { ENV } from "../env";
+import { serverUrl } from "./rater";
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -24,7 +24,11 @@ export const queryClient = new QueryClient({
 export const trpcClient = createTRPCClient<AppRouter>({
   links: [
     httpBatchLink({
-      url: `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/trpc`,
+      url: `${serverUrl()}/trpc`,
+      headers: {
+        // harmless on normal hosts; bypasses the ngrok free-tier interstitial for XHR
+        "ngrok-skip-browser-warning": "true",
+      },
     }),
   ],
 });

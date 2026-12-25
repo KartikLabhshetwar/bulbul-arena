@@ -3,9 +3,11 @@
 **Blind-preference arena + torture suite for Sarvam's Bulbul v4 Pro.**
 Built for the **Sarvam Year-End Hackathon (Dec 25–30, 2026)** — main track: **Beta Testers**.
 
+**Live site:** https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app · **Submission pack:** [`docs/SUBMISSION.md`](docs/SUBMISSION.md)
+
 We push Bulbul v4 Pro's new voices to the limit across Indian languages, score them with blind human votes (Bradley–Terry Elo) and Saaras round-trip metrics, and turn every failure into a reproducible **bug card** for the Sarvam team.
 
-- 📄 Docs: [**Build plan**](docs/BUILD_PLAN.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Evaluation spec**](docs/EVALS.md)
+- 📄 Docs: [**Build plan**](docs/BUILD_PLAN.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Evaluation spec**](docs/EVALS.md) · [**Submission pack**](docs/SUBMISSION.md)
 - 🎯 Track: Beta Testers — Bulbul v4 Pro
 - 🧪 Products: **Bulbul** (TTS) · **Saaras** (STT round-trip) · **Sarvam 105B** (explain / suggested fix)
 
@@ -19,11 +21,12 @@ We push Bulbul v4 Pro's new voices to the limit across Indian languages, score t
 - [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), auto STT mode, resumable runner, dialogue concat, verbatim-checked bug cards, offline `--regrade`, CSV + Markdown reports
 - [x] Live run with credits: 72 clips, auto-evals, regrade pipeline, bug cards
 - [x] Web app: dashboard, blind arena (votes → Elo + CI), bug cards, methodology
-- [ ] Deploy a live link (web + API + clips)
-- [ ] Collect human arena votes
+- [x] Single-origin deploy build (Hono serves web dist + tRPC + clips) + Dockerfile; live via tunnel
+- [ ] Collect human arena votes (1 vote so far from rendering check)
+- [ ] Permanent host deploy (Railway/Render/Fly — needs account login)
 - [ ] Optional: grow corpus beyond 36 prompts
-- [x] Web pages: `/`, `/arena`, `/bugs`, `/methodology` (verified in browser)
-- [ ] Human ratings → Elo → deploy → demo
+- [x] Web pages: `/`, `/arena`, `/bugs`, `/methodology` (verified in browser; Blind Arena vote flow + Elo verified)
+- [ ] Demo video + final submission (copy in `docs/SUBMISSION.md`)
 
 ## Stack
 

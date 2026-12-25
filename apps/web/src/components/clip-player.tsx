@@ -9,13 +9,15 @@ import { clipUrl } from "@/utils/rater";
 let audio: HTMLAudioElement | null = null;
 let currentSrc: string | null = null;
 const subscribers = new Set<(src: string | null) => void>();
+/** Blob URLs for fetched clips (fetch lets us send the ngrok skip-warning header). */
+const blobUrls = new Map<string, string>();
 
 function notify(src: string | null) {
   currentSrc = src;
   for (const fn of subscribers) fn(src);
 }
 
-function togglePlayback(src: string) {
+async function togglePlayback(src: string) {
   if (typeof Audio === "undefined") return;
   if (!audio) {
     audio = new Audio();
@@ -27,10 +29,23 @@ function togglePlayback(src: string) {
     notify(null);
     return;
   }
-  audio.src = src;
-  audio.currentTime = 0;
-  void audio.play().catch(() => notify(null));
   notify(src);
+  try {
+    let playable = blobUrls.get(src);
+    if (!playable) {
+      const res = await fetch(src, { headers: { "ngrok-skip-browser-warning": "true" } });
+      if (!res.ok) throw new Error(`clip fetch failed (${res.status})`);
+      const blob = await res.blob();
+      playable = URL.createObjectURL(blob);
+      blobUrls.set(src, playable);
+    }
+    if (currentSrc !== src) return;
+    audio.src = playable;
+    audio.currentTime = 0;
+    await audio.play();
+  } catch {
+    notify(null);
+  }
 }
 
 export function ClipPlayer({

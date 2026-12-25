@@ -16,7 +16,26 @@ export function getRaterId(): string {
 }
 
 export function serverUrl(): string {
-  return ENV.VITE_SERVER_URL.replace(/\/$/, "");
+  const raw = (ENV.VITE_SERVER_URL ?? "").trim().replace(/\/$/, "");
+  if (!raw) return "";
+  // When the web build points at localhost but is opened on a public host (single-origin
+  // deployment or tunnel), talk to the same origin that served the page.
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    try {
+      const parsed = new URL(raw);
+      if (
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+        host !== "localhost" &&
+        host !== "127.0.0.1"
+      ) {
+        return "";
+      }
+    } catch {
+      // not an absolute URL — use as-is
+    }
+  }
+  return raw;
 }
 
 export function clipUrl(clipPath: string): string {
