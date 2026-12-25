@@ -1,0 +1,3 @@
+{
+  "extends": "@bulbul-arena/config/tsconfig.base.json"
+}

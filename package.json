@@ -1,0 +1,51 @@
+{
+  "name": "bulbul-arena",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "zod": "^4.6.7",
+      "typescript": "^6.0.3",
+      "@types/bun": "^1.4.5",
+      "varlock": "1.26.0",
+      "libsql": "0.5.29",
+      "@trpc/server": "^11.36.15",
+      "lucide-react": "^1.92.0",
+      "next-themes": "^0.4.6",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "sonner": "^2.0.8",
+      "@trpc/client": "^11.36.15",
+      "@types/react": "^19.3.4",
+      "@types/react-dom": "^19.3.0",
+      "tailwindcss": "^4.3.5"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "build": "bun run --filter '*' build",
+    "check-types": "bun run --filter '*' check-types",
+    "dev:web": "bun run --filter web dev",
+    "dev:server": "bun run --filter server dev",
+    "db:push": "bun run --filter @bulbul-arena/db db:push",
+    "db:studio": "bun run --filter @bulbul-arena/db db:studio",
+    "db:generate": "bun run --filter @bulbul-arena/db db:generate",
+    "db:migrate": "bun run --filter @bulbul-arena/db db:migrate",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bulbul-arena/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:",
+    "varlock": "catalog:"
+  },
+  "packageManager": "bun@1.4.5"
+}

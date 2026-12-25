@@ -1,0 +1,21 @@
+{
+  "name": "@bulbul-arena/api",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bulbul-arena/db": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bulbul-arena/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
