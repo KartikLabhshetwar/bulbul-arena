@@ -14,6 +14,7 @@ export const prompts = sqliteTable("prompts", {
   useCase: text("use_case").notNull(),
   text: text("text").notNull(),
   tagsJson: text("tags_json").notNull().default("[]"),
+  criticalJson: text("critical_json").notNull().default("[]"),
   difficulty: integer("difficulty").notNull().default(1),
   notes: text("notes"),
 });

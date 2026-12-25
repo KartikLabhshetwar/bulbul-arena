@@ -5,19 +5,22 @@ Built for the **Sarvam Year-End Hackathon (Dec 25–30, 2026)** — main track: 
 
 We push Bulbul v4 Pro's new voices to the limit across Indian languages, score them with blind human votes (Bradley–Terry Elo) and Saaras round-trip metrics, and turn every failure into a reproducible **bug card** for the Sarvam team.
 
-- 📄 Full build plan, spec, architecture & eval design: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md)
+- 📄 Docs: [**Build plan**](docs/BUILD_PLAN.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Evaluation spec**](docs/EVALS.md)
 - 🎯 Track: Beta Testers — Bulbul v4 Pro
 - 🧪 Products: **Bulbul** (TTS) · **Saaras** (STT round-trip) · **Sarvam 105B** (explain / suggested fix)
 
-## Status (scaffold)
+## Status
 
 - [x] Monorepo scaffolded with `create-better-t-stack` (Bun + TanStack Router + Hono + tRPC + Drizzle/SQLite)
-- [x] Build plan / spec / eval design in `docs/BUILD_PLAN.md`
+- [x] Plan: `docs/BUILD_PLAN.md`, architecture (`docs/ARCHITECTURE.md`), eval spec (`docs/EVALS.md`)
 - [x] DB schema for models, prompts, runs, auto-evals, votes, MOS, bug reports
-- [x] Seed corpus: 18 prompts (6 categories × 3 languages) in `corpus/prompts.json`
-- [ ] `packages/harness`: Sarvam clients, runner, metrics, Elo, bug cards
+- [x] Seed corpus: 18 prompts (6 categories × 3 languages) with `critical` annotations
+- [x] **`packages/evals`**: normalization, WER/CER, critical tokens, WAV signal metrics, composite score, flags, Bradley–Terry Elo + bootstrap, Krippendorff α — 63 tests
+- [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), resumable runner, dialogue concat, bug cards, CSV + Markdown reports — 20 tests
+- [ ] Expand corpus from 18 → 60 prompts
+- [ ] Run the harness with credits (dry run + 1-prompt smoke first)
 - [ ] Web pages: `/`, `/arena`, `/bugs`, `/methodology`
-- [ ] Run corpus → collect ratings → deploy → demo
+- [ ] Human ratings → Elo → deploy → demo
 
 ## Stack
 
@@ -26,6 +29,8 @@ We push Bulbul v4 Pro's new voices to the limit across Indian languages, score t
 - **Server:** Hono on Bun (`apps/server`, port 3000)
 - **API:** tRPC v11 (`packages/api`)
 - **DB:** SQLite / LibSQL + Drizzle ORM (`packages/db`)
+- **Evals:** pure TypeScript evaluation library (`packages/evals`) — no I/O, fully unit-tested
+- **Harness:** offline Bun CLI (`packages/harness`) — corpus → Bulbul → Saaras → metrics → bug cards → reports
 - **Env:** varlock typed schemas (`apps/server/.env.schema`)
 
 ## Quickstart
@@ -45,6 +50,13 @@ bun run db:push
 bun run dev
 #    web  → http://localhost:3001
 #    API  → http://localhost:3000  (tRPC at /trpc)
+
+# 4. Evaluation harness (uses apps/server/.env automatically)
+bun test                                     # unit + mocked tests
+bun run harness -- --dry-run --limit 3       # planned runs, no API calls
+bun run harness -- --model baseline --limit 2  # live smoke with credits
+bun run harness                              # full corpus × both models
+bun run harness -- --report                  # rebuild data/reports/*
 ```
 
 ### Environment variables (`apps/server/.env`)
@@ -55,10 +67,13 @@ bun run dev
 | `SARVAM_API_KEY` | Indus API key (`indus.sarvam.ai/key-management`) |
 | `SARVAM_BASE_URL` | `https://api.sarvam.ai` |
 | `BULBUL_MODEL_PRO` | Bulbul v4 Pro model id — **from Discord** |
-| `BULBUL_MODEL_BASELINE` | Best public Bulbul model id for A/B comparison |
-| `SAARAS_MODEL` | Saaras STT model for round-trip WER |
+| `BULBUL_MODEL_BASELINE` | Best public Bulbul model id for A/B comparison (default `bulbul:v4-flash`) |
+| `BULBUL_PRO_VOICES_JSON` | Per-language `{primary,secondary}` speaker map for v4 Pro (from Discord voice guide) |
+| `BULBUL_BASELINE_VOICES_JSON` | Same for baseline; defaults are v4-flash personas (hi/en-IN) and model default for ta-IN |
+| `SAARAS_MODEL` | Saaras STT model for round-trip WER (default `saaras:v4`) |
 | `SARVAM_105B_MODEL` | `sarvam-105b` (failure explainer / fix) |
 | `RATER_SALT` | Salt for hashing rater ids |
+| `HARNESS_CONCURRENCY` / `HARNESS_SAMPLE_RATE` / `HARNESS_TIMEOUT_MS` | harness tuning (3 / 22050 / 120000) |
 
 ## Repo layout
 
@@ -69,6 +84,8 @@ apps/
 packages/
   api/                tRPC routers: scoreboard, arena, bugs, runs, mos
   db/                 Drizzle schema (src/schema/arena.ts) + LibSQL client
+  evals/              pure eval library: normalize, WER/CER, critical tokens, WAV metrics, score, flags, Elo, alpha (+ tests)
+  harness/            Sarvam client, runner CLI, bug cards, reports (+ tests)
   ui/                 shared UI components
   config/             shared tsconfig
 corpus/
@@ -78,6 +95,8 @@ data/
   reports/            bug_cards.json / .md, results.csv
 docs/
   BUILD_PLAN.md       end-to-end plan: spec, architecture, evals, 5-day timeline
+  ARCHITECTURE.md     module boundaries, data flow, invariants, config, testing
+  EVALS.md            full evaluation spec: metrics, formulas, human protocol, meta-eval
 ```
 
 ## Eval design in one screen

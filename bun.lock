@@ -101,6 +101,27 @@
         "varlock": "catalog:",
       },
     },
+    "packages/evals": {
+      "name": "@bulbul-arena/evals",
+      "devDependencies": {
+        "@bulbul-arena/config": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/harness": {
+      "name": "@bulbul-arena/harness",
+      "dependencies": {
+        "@bulbul-arena/db": "workspace:*",
+        "@bulbul-arena/evals": "workspace:*",
+        "drizzle-orm": "1.0.0-rc.6",
+      },
+      "devDependencies": {
+        "@bulbul-arena/config": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/ui": {
       "name": "@bulbul-arena/ui",
       "version": "0.0.0",
@@ -214,6 +235,10 @@
     "@bulbul-arena/config": ["@bulbul-arena/config@workspace:packages/config"],
 
     "@bulbul-arena/db": ["@bulbul-arena/db@workspace:packages/db"],
+
+    "@bulbul-arena/evals": ["@bulbul-arena/evals@workspace:packages/evals"],
+
+    "@bulbul-arena/harness": ["@bulbul-arena/harness@workspace:packages/harness"],
 
     "@bulbul-arena/ui": ["@bulbul-arena/ui@workspace:packages/ui"],
 

@@ -1,0 +1,143 @@
+import { normalizeText, stripControlTags, tokenize } from "./normalize";
+
+export type CriticalKind = "amount" | "number" | "percent" | "otp" | "name" | "latin";
+
+export interface CriticalToken {
+  raw: string;
+  normalized: string;
+  kind: CriticalKind;
+  found: boolean;
+}
+
+export interface CriticalTokenSpec {
+  raw: string;
+  normalized: string;
+  kind: CriticalKind;
+}
+
+export interface CriticalExtractionInput {
+  text: string;
+  language?: string;
+  /** Explicit terms from the corpus (names, unusual words). */
+  critical?: string[];
+  /** Auto-extract Latin tokens as critical when the sent language is not English-India. */
+  extractLatin?: boolean;
+}
+
+/**
+ * Pull the tokens whose failure changes meaning — amounts, numbers, OTPs,
+ * dates/times (digits) and explicitly annotated names — out of a prompt.
+ */
+export function extractCriticalTokens(input: CriticalExtractionInput): CriticalTokenSpec[] {
+  const text = stripControlTags(input.text);
+  const out: CriticalTokenSpec[] = [];
+  const seen = new Set<string>();
+
+  const push = (raw: string, kind: CriticalKind) => {
+    const normalized = normalizeText(raw);
+    if (!normalized) return;
+    const key = `${kind}:${normalized}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ raw: raw.trim(), normalized, kind });
+  };
+
+  // OTP-like groups of single digits: "4 8 2 7 1 5"
+  const otpMatches = [...text.matchAll(/\b(?:\d\s+){3,}\d\b/g)];
+  for (const m of otpMatches) push(m[0], "otp");
+  const insideOtp = (index: number) =>
+    otpMatches.some((m) => index >= m.index && index < m.index + m[0].length);
+
+  // Currency amounts: ₹2,549 / Rs. 500 / INR 1200
+  for (const m of text.matchAll(/(?:₹|rs\.?|inr)\s?([0-9][0-9,]*(?:\.[0-9]+)?)/gi)) push(m[1]!, "amount");
+
+  // Percentages
+  for (const m of text.matchAll(/([0-9][0-9,]*(?:\.[0-9]+)?)\s?%/g)) push(m[1]!, "percent");
+
+  // Remaining numbers, dates and clock times (digit runs with , . :), skipping OTP digits
+  for (const m of text.matchAll(/\d+(?:[.,:]\d+)*/g)) {
+    if (!insideOtp(m.index)) push(m[0], "number");
+  }
+
+  // Explicit corpus annotations (names, places, unusual words)
+  for (const term of input.critical ?? []) push(term, "name");
+
+  // Latin words inside Indian-language sentences (code-mix fidelity)
+  const extractLatin = input.extractLatin ?? (input.language !== undefined && !/^en\b/i.test(input.language));
+  if (extractLatin) {
+    for (const m of text.matchAll(/[A-Za-z]{2,}/g)) push(m[0], "latin");
+  }
+
+  return out;
+}
+
+export interface CriticalMatchResult {
+  tokens: CriticalToken[];
+  accuracy: number | null;
+  numbersOk: boolean | null;
+  namesOk: boolean | null;
+}
+
+/** Match extracted critical tokens against the normalized transcript. */
+export function matchCriticalTokens(
+  specs: CriticalTokenSpec[],
+  normalizedTranscript: string,
+): CriticalMatchResult {
+  const hypTokens = new Set(tokenize(normalizedTranscript));
+  const hypDigitsOnly = normalizedTranscript.replace(/\D/g, "");
+
+  const tokens: CriticalToken[] = specs.map((spec) => {
+    let found = false;
+    switch (spec.kind) {
+      case "amount":
+      case "number":
+      case "percent":
+      case "latin":
+        found = hypTokens.has(spec.normalized) || containsTokenSequence(normalizedTranscript, spec.normalized);
+        break;
+      case "otp": {
+        const digits = spec.normalized.replace(/\D/g, "");
+        found = (digits.length > 0 && hypDigitsOnly.includes(digits)) || hypTokens.has(spec.normalized);
+        break;
+      }
+      case "name":
+        // Indic names can be glued to postpositions in ASR output -> substring match,
+        // otherwise exact token match for short terms.
+        found = spec.normalized.length >= 4
+          ? normalizedTranscript.includes(spec.normalized)
+          : hypTokens.has(spec.normalized);
+        break;
+    }
+    return { ...spec, found };
+  });
+
+  const numeric = tokens.filter((t) => t.kind !== "name" && t.kind !== "latin");
+  const numericFound = numeric.filter((t) => t.found).length;
+  const names = tokens.filter((t) => t.kind === "name");
+  const namesFound = names.filter((t) => t.found).length;
+
+  return {
+    tokens,
+    accuracy: tokens.length === 0 ? null : tokens.filter((t) => t.found).length / tokens.length,
+    numbersOk: numeric.length === 0 ? null : numericFound === numeric.length,
+    namesOk: names.length === 0 ? null : namesFound === names.length,
+  };
+}
+
+/** True when `needle` appears as a whole-token subsequence of `haystack`. */
+function containsTokenSequence(haystack: string, needle: string): boolean {
+  const h = tokenize(haystack);
+  const n = tokenize(needle);
+  if (n.length === 0 || n.length > h.length) return false;
+  for (let i = 0; i + n.length <= h.length; i++) {
+    let ok = true;
+    for (let j = 0; j < n.length; j++) {
+      if (h[i + j] !== n[j]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}

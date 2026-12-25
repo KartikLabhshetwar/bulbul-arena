@@ -1,0 +1,23 @@
+{
+  "name": "@bulbul-arena/harness",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "run": "bun --env-file=../../apps/server/.env src/cli.ts",
+    "test": "bun test",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bulbul-arena/db": "workspace:*",
+    "@bulbul-arena/evals": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6"
+  },
+  "devDependencies": {
+    "@bulbul-arena/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}
