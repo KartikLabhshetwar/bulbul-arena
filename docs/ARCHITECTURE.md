@@ -66,7 +66,7 @@ corpus → select slice → (dedupe by run_id) → TTS (per turn for dialogues) 
 - **Sarvam calls (shapes from docs.sarvam.ai, fetched Dec 25 2026):**
   - TTS `POST /text-to-speech` → `{text, language_code, model, speaker?, pace, pitch, loudness, temperature, speech_sample_rate, output_audio_codec:"wav", enable_preprocessing}` → `{audios: [base64]}`. Sample rate fixed at **22050 Hz**, `enable_preprocessing: false` for all runs (comparability).
   - STT `POST /speech-to-text` (multipart) → `file`, `model=saaras:v4`, `language_code`, `mode` chosen per prompt by `resolveSttMode` (`auto`: `codemix` when an Indic prompt contains Latin words — English words stay Latin, Indic native, numbers digits; `transcribe` otherwise and for en-IN; override with `SAARAS_MODE`), `keyterms` (JSON array of critical names/latin terms, ≤ 50; v4 only).
-  - Judge `POST /v2/chat/completions` → `{model: "sarvam-105b-conversations", messages, temperature: 0.1, max_tokens}` — same 105B weights, reasoning always off (the flagship `sarvam-105b` reasons by default and can burn the token budget before answering).
+  - Judge `POST /v2/chat/completions` → `{model: "sarvam-105b-conversations", messages, temperature: 0.1, max_tokens}` — same 105B weights, reasoning always off (the flagship `sarvam-105b` reasons by default and can burn the token budget before answering). The judge writes only the suggested fix; all card facts (title, transcripts, failed tokens, flags) are computed deterministically.
 - **Retries:** transient failures (network, 429, 5xx) retried 3× with exponential backoff; 4xx bubbles up. One failed job never aborts the run — it is logged and counted.
 - **Concurrency:** `HARNESS_CONCURRENCY` (default 3, clamp 1–8) via an async worker pool.
 

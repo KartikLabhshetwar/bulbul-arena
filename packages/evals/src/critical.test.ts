@@ -89,6 +89,19 @@ describe("matchCriticalTokens", () => {
     expect(res.namesOk).toBe(false);
   });
 
+  test("fuzzy name match tolerates transliteration variants", () => {
+    const specs = extractCriticalTokens({
+      text: "திருமதி லட்சுமி நாராயணன், திருச்சிராப்பள்ளியில் இருந்து வருகிறார்.",
+      language: "ta-IN",
+      critical: ["லட்சுமி நாராயணன்", "திருச்சிராப்பள்ளி"],
+    });
+    const res = matchCriticalTokens(
+      specs,
+      "திருமதி லக்ஷ்மி நாராயணன் திருச்சிராப்பள்ளியில் இருந்து வருகிறார்",
+    );
+    expect(res.namesOk).toBe(true);
+  });
+
   test("null groups when prompt has no such tokens", () => {
     const specs = extractCriticalTokens({ text: "Hello there", language: "en-IN" });
     const res = matchCriticalTokens(specs, "hello there");

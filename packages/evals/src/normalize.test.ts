@@ -24,7 +24,7 @@ describe("toAsciiDigits", () => {
 describe("normalizeText", () => {
   test("handles currency, grouping, punctuation and date order in Hindi", () => {
     expect(normalizeText("आपका ₹2,549 का बिल 15 दिसंबर 2026 तक जमा करें।")).toBe(
-      "आपका rs 2549 का बिल दिसंबर 15 2026 तक जमा करें",
+      "आपका rs 2549 का बिल december 15 2026 तक जमा करें",
     );
   });
 
@@ -58,6 +58,11 @@ describe("normalizeText", () => {
     expect(convertNumberWords("two lakh fifty thousand")).toBe("250000");
     expect(convertNumberWords("two thousand five hundred")).toBe("2500");
     expect(convertNumberWords("please do not share it")).toBe("please do not share it");
+    expect(normalizeText("twenty-eighth february twenty twenty-seven")).toBe("february 28 2027");
+    expect(normalizeText("nineteen eighty four")).toBe("1984");
+    expect(normalizeText("अठारह हज़ार सात सौ पचास रुपये")).toBe("18750 rs");
+    expect(normalizeText("तीन जनवरी दो हज़ार सत्ताईस")).toBe("january 3 2027");
+    expect(normalizeText("எட்டு நிமிடங்களுக்கு")).toBe("8 நிமிடங்களுக்கு");
   });
 
   test("tokenize splits a normalised string", () => {

@@ -47,8 +47,10 @@ export function buildJudgeMessages(input: {
         "You write concise, factual bug reports for a text-to-speech evaluation. " +
         "Return STRICT JSON only with keys: title (<=90 chars), explanation (<=220 chars), suggested_fix (<=220 chars). " +
         "Do not invent audio observations beyond the supplied metrics; say what the transcript shows. " +
-        "`verbatim_transcript` keeps spoken numbers as words: if it matches the prompt while `transcript` differs, " +
-        "the audio was correct and the mismatch is an STT digit/script formatting bug — say which stage failed.",
+        "`verbatim_transcript` keeps spoken numbers as words. If it matches the prompt while `transcript` differs, " +
+        "the audio was correct and the mismatch is an STT digit/script formatting bug. If `verbatim_transcript` ALSO " +
+        "differs from the prompt in the same number/word (e.g. says ninety vs eighty), the TTS actually read it wrong. " +
+        "Say which stage failed (TTS or STT) in the explanation.",
     },
     {
       role: "user",
@@ -163,9 +165,25 @@ export async function buildBugCards(
         }
       }
     }
+    // Facts on the card are computed, not written by the LLM: failed critical tokens come
+    // straight from the stored eval details so they can never be hallucinated.
+    interface StoredCriticalToken {
+      raw: string;
+      kind: string;
+      found: boolean;
+    }
+    let failedCritical: StoredCriticalToken[] = [];
+    try {
+      const details = JSON.parse(ev.detailsJson ?? "{}") as { criticalTokens?: StoredCriticalToken[] };
+      failedCritical = (details.criticalTokens ?? []).filter((t) => !t.found);
+    } catch {
+      failedCritical = [];
+    }
     const firstFlag = flags.flags[0];
-    let title = `${firstFlag ? SEVERITY_TITLES[firstFlag] : "Flagged TTS failure"} (${prompt.promptId})`;
-    let explanation = "";
+    const failedLabel = failedCritical.length
+      ? `: ${failedCritical.map((t) => `${t.kind} ${t.raw}`).join(", ")}`
+      : "";
+    const title = `${firstFlag ? SEVERITY_TITLES[firstFlag] : "Flagged TTS failure"}${failedLabel} · ${prompt.promptId} · ${run.modelId}`;
     let suggestedFix = "";
 
     if (opts.useJudge) {
@@ -188,8 +206,6 @@ export async function buildBugCards(
           maxTokens: 700,
         });
         const parsed = parseJudgeJson(content);
-        if (parsed.title) title = parsed.title;
-        if (parsed.explanation) explanation = parsed.explanation;
         if (parsed.suggestedFix) suggestedFix = parsed.suggestedFix;
       } catch (err) {
         opts.log?.(`  judge failed for ${prompt.promptId}: ${err instanceof Error ? err.message : String(err)}`);
@@ -211,7 +227,11 @@ export async function buildBugCards(
         actual:
           `Transcript: ${transcript}` +
           (verbatimTranscript ? `\nVerbatim: ${verbatimTranscript}` : "") +
-          (explanation ? `\n${explanation}` : ""),
+          `\nAutomated checks: flags = ${flags.flags.join(", ")} · failed critical tokens = ${
+            failedCritical.length > 0
+              ? failedCritical.map((t) => `${t.kind} "${t.raw}"`).join(", ")
+              : "none"
+          } · WER ${((ev.wer ?? 0) * 100).toFixed(1)}% · CER ${((ev.cer ?? 0) * 100).toFixed(1)}%`,
         suggestedFix: suggestedFix || `Investigate ${flags.flags.join(", ")} on ${run.modelId} (voice: ${run.voiceId}).`,
         status: "open",
         createdAt: new Date().toISOString(),

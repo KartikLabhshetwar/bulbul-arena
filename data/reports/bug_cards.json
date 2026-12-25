@@ -1,16 +1,30 @@
 [
   {
     "bugId": "BUG-eebd71362b35",
-    "title": "STT misrecognized ₹850 as ₹250 in Tamil transcript",
+    "title": "Numbers / amounts misread: amount 850 · CM-TA-001 · bulbul:v4-pro",
     "severity": "P0",
     "category": "code-mix",
     "language": "ta-IN",
     "promptId": "CM-TA-001",
     "runId": "eebd71362b35",
     "expected": "Anna, இன்றைய payment ₹850 done ஆயிடுச்சு, please confirm பண்ணுங்க.",
-    "actual": "Transcript: Anna, இன்றைய payment ₹250 done ஆயிடுச்சு. Please confirm பண்ணுங்க.\nVerbatim: அண்ணா இன்றைய பேமெண்ட் எண்ணூற்று ஐம்பது ருபீஸ் டன் ஆகிடுச்சு ப்ளீஸ் கன்ஃபார்ம் பண்ணுங்கள்\nThe prompt specifies ₹850, but the transcript shows ₹250. The verbatim transcript spells out 'நூற்று ஐம்பது' (250), matching the transcript and not the prompt. The audio was correct; the STT stage failed.",
-    "suggestedFix": "Investigate the STT pipeline for number misrecognition. Ensure ₹850 is transcribed as 'எண்ணூற்று ஐம்பது' to align with the prompt.",
+    "actual": "Transcript: Anna, இன்றைய payment ₹250 done ஆயிடுச்சு. Please confirm பண்ணுங்க.\nVerbatim: அண்ணா இன்றைய பேமெண்ட் எண்ணூற்று ஐம்பது ருபீஸ் டன் ஆகிடுச்சு ப்ளீஸ் கன்ஃபார்ம் பண்ணுங்கள்\nAutomated checks: flags = wrong_number · failed critical tokens = amount \"850\" · WER 11.1% · CER 1.9%",
+    "suggestedFix": "Verify the prompt text for the amount value and regenerate the audio so Bulbul v4-pro speaks ₹850 correctly as 'எண்ணூற்று ஐம்பது' in Tamil.",
     "status": "open",
-    "createdAt": "2026-12-25T19:37:40.217Z"
+    "createdAt": "2026-12-25T19:50:22.858Z"
+  },
+  {
+    "bugId": "BUG-2f0ad4d75ae7",
+    "title": "Numbers / amounts misread: amount 12,480 · NM-EN-002 · bulbul:v4-flash",
+    "severity": "P0",
+    "category": "numbers-money",
+    "language": "en-IN",
+    "promptId": "NM-EN-002",
+    "runId": "2f0ad4d75ae7",
+    "expected": "The total is ₹12,480. Pay before 28 February 2027 to avoid a ₹350 late fee.",
+    "actual": "Transcript: The total is twelve thousand four hundred and ninety rupees, pay before twenty eighth February twenty twenty seven to avoid a three hundred and fifty rupees late fee.\nVerbatim: The total is twelve thousand four hundred and ninety rupees, pay before twenty eighth February twenty twenty seven to avoid a three hundred and fifty rupees late fee.\nAutomated checks: flags = wrong_number · failed critical tokens = amount \"12,480\" · WER 6.7% · CER 1.4%",
+    "suggestedFix": "Update the TTS prompt or model lexicon so that 12,480 and 350 are spoken as 'twelve thousand four hundred and eighty' and 'three hundred and fifty' respectively.",
+    "status": "open",
+    "createdAt": "2026-12-25T19:50:23.400Z"
   }
 ]

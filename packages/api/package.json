@@ -12,7 +12,9 @@
     "@bulbul-arena/db": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@bulbul-arena/evals": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6"
   },
   "devDependencies": {
     "@bulbul-arena/config": "workspace:*",

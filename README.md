@@ -14,12 +14,15 @@ We push Bulbul v4 Pro's new voices to the limit across Indian languages, score t
 - [x] Monorepo scaffolded with `create-better-t-stack` (Bun + TanStack Router + Hono + tRPC + Drizzle/SQLite)
 - [x] Plan: `docs/BUILD_PLAN.md`, architecture (`docs/ARCHITECTURE.md`), eval spec (`docs/EVALS.md`)
 - [x] DB schema for models, prompts, runs, auto-evals, votes, MOS, bug reports
-- [x] Seed corpus: 18 prompts (6 categories × 3 languages) with `critical` annotations
-- [x] **`packages/evals`**: normalization, WER/CER, critical tokens, WAV signal metrics, composite score, flags, Bradley–Terry Elo + bootstrap, Krippendorff α — 63 tests
-- [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), resumable runner, dialogue concat, bug cards, CSV + Markdown reports — 20 tests
-- [ ] Expand corpus from 18 → 60 prompts
-- [ ] Run the harness with credits (dry run + 1-prompt smoke first)
-- [ ] Web pages: `/`, `/arena`, `/bugs`, `/methodology`
+- [x] Corpus: 36 prompts (6 categories × 3 languages × 2) with `critical` annotations
+- [x] **`packages/evals`**: normalization (en/hi/ta numbers, dates, currency, tags), WER/CER, fuzzy critical names, WAV signal metrics, composite score, CER-corroborated flags, Bradley–Terry Elo + bootstrap, Krippendorff α — 90 tests
+- [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), auto STT mode, resumable runner, dialogue concat, verbatim-checked bug cards, offline `--regrade`, CSV + Markdown reports
+- [x] Live run with credits: 72 clips, auto-evals, regrade pipeline, bug cards
+- [x] Web app: dashboard, blind arena (votes → Elo + CI), bug cards, methodology
+- [ ] Deploy a live link (web + API + clips)
+- [ ] Collect human arena votes
+- [ ] Optional: grow corpus beyond 36 prompts
+- [x] Web pages: `/`, `/arena`, `/bugs`, `/methodology` (verified in browser)
 - [ ] Human ratings → Elo → deploy → demo
 
 ## Stack

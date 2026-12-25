@@ -20,11 +20,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       {
-        title: "bulbul-arena",
+        title: "Bulbul Arena — Bulbul v4 Pro evaluation",
       },
       {
         name: "description",
-        content: "bulbul-arena is a web application",
+        content: "Blind human votes, Saaras round-trip evals and reproducible bug cards for Sarvam Bulbul v4 Pro vs v4 Flash.",
       },
     ],
     links: [

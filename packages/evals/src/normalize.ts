@@ -87,6 +87,156 @@ const NUMBER_WORDS: Record<string, number> = {
   lac: 100000,
   crore: 10000000,
   crores: 10000000,
+  // ordinals
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+  tenth: 10,
+  eleventh: 11,
+  twelfth: 12,
+  thirteenth: 13,
+  fourteenth: 14,
+  fifteenth: 15,
+  sixteenth: 16,
+  seventeenth: 17,
+  eighteenth: 18,
+  nineteenth: 19,
+  twentieth: 20,
+  thirtieth: 30,
+  fortieth: 40,
+  fiftieth: 50,
+  sixtieth: 60,
+  seventieth: 70,
+  eightieth: 80,
+  ninetieth: 90,
+  // Hindi (Devanagari; ASR spells numbers in words for some languages)
+  शून्य: 0,
+  एक: 1,
+  दो: 2,
+  तीन: 3,
+  चार: 4,
+  पाँच: 5,
+  पांच: 5,
+  छह: 6,
+  छः: 6,
+  सात: 7,
+  आठ: 8,
+  नौ: 9,
+  दस: 10,
+  ग्यारह: 11,
+  बारह: 12,
+  तेरह: 13,
+  चौदह: 14,
+  पंद्रह: 15,
+  पन्द्रह: 15,
+  सोलह: 16,
+  सत्रह: 17,
+  अठारह: 18,
+  उन्नीस: 19,
+  बीस: 20,
+  इक्कीस: 21,
+  बाईस: 22,
+  तेईस: 23,
+  चौबीस: 24,
+  पच्चीस: 25,
+  छब्बीस: 26,
+  सत्ताईस: 27,
+  अट्ठाईस: 28,
+  उनतीस: 29,
+  तीस: 30,
+  इकतीस: 31,
+  बत्तीस: 32,
+  तैंतीस: 33,
+  चौंतीस: 34,
+  पैंतीस: 35,
+  छत्तीस: 36,
+  सैंतीस: 37,
+  अड़तीस: 38,
+  उनतालीस: 39,
+  चालीस: 40,
+  इकतालीस: 41,
+  बयालीस: 42,
+  तैंतालीस: 43,
+  चवालीस: 44,
+  पैंतालीस: 45,
+  छियालीस: 46,
+  सैंतालीस: 47,
+  अड़तालीस: 48,
+  उनचास: 49,
+  पचास: 50,
+  इक्यावन: 51,
+  बावन: 52,
+  तिरेपन: 53,
+  चौवन: 54,
+  पचपन: 55,
+  छप्पन: 56,
+  सत्तावन: 57,
+  अट्ठावन: 58,
+  उनसठ: 59,
+  साठ: 60,
+  इकसठ: 61,
+  बासठ: 62,
+  तिरेसठ: 63,
+  चौंसठ: 64,
+  पैंसठ: 65,
+  छियासठ: 66,
+  सड़सठ: 67,
+  अड़सठ: 68,
+  उनहत्तर: 69,
+  सत्तर: 70,
+  इकहत्तर: 71,
+  बहत्तर: 72,
+  तिहत्तर: 73,
+  चौहत्तर: 74,
+  पचहत्तर: 75,
+  छिहत्तर: 76,
+  सतहत्तर: 77,
+  अठहत्तर: 78,
+  उन्यासी: 79,
+  अस्सी: 80,
+  इक्यासी: 81,
+  बयासी: 82,
+  तिरासी: 83,
+  चौरासी: 84,
+  पचासी: 85,
+  छियासी: 86,
+  सत्तासी: 87,
+  अट्ठासी: 88,
+  नवासी: 89,
+  नब्बे: 90,
+  इक्यानवे: 91,
+  बानवे: 92,
+  तिरानवे: 93,
+  चौरानवे: 94,
+  पंचानवे: 95,
+  छियानवे: 96,
+  सत्तानवे: 97,
+  अट्ठानवे: 98,
+  निन्यानवे: 99,
+  सौ: 100,
+  हज़ार: 1000,
+  हजार: 1000,
+  लाख: 100000,
+  करोड़: 10000000,
+  // Tamil small numbers
+  ஒன்று: 1,
+  இரண்டு: 2,
+  மூன்று: 3,
+  நான்கு: 4,
+  ஐந்து: 5,
+  ஆறு: 6,
+  ஏழு: 7,
+  எட்டு: 8,
+  ஒன்பது: 9,
+  பத்து: 10,
+  நூறு: 100,
+  ஆயிரம்: 1000,
 };
 
 /** Parse a contiguous run of English number words into digit tokens. */
@@ -96,12 +246,15 @@ function parseNumberRun(run: string[]): string[] {
   let current = 0;
   let started = false;
   let last: "unit" | "tens" | "scale" = "unit";
+  // "twenty twenty seven" -> prefix "20" + 27 -> 2027; "nineteen eighty four" -> 1984
+  let prefix = "";
 
   const flush = () => {
     if (!started) return;
-    out.push(String(total + current));
+    out.push(prefix + String(total + current));
     total = 0;
     current = 0;
+    prefix = "";
     started = false;
     last = "unit";
   };
@@ -159,7 +312,13 @@ function parseNumberRun(run: string[]): string[] {
       } else if (started && last === "unit") {
         flush();
       } else if (started && last === "tens") {
-        flush();
+        if (prefix === "" && total === 0 && current >= 10 && current <= 99) {
+          // Year pair: "twenty twenty seven" -> 2027, "nineteen eighty four" -> 1984
+          prefix = String(current);
+          current = 0;
+        } else {
+          flush();
+        }
       }
       current += val;
       started = true;
@@ -203,29 +362,36 @@ export function convertNumberWords(text: string): string {
 }
 
 /** Month names for the corpus languages (English, Hindi, Tamil) for date-order canonicalisation. */
-const MONTH_WORDS = new Set([
-  "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
-  "जनवरी", "फरवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "सितम्बर", "अक्टूबर", "अक्तूबर", "नवंबर", "दिसंबर", "दिसम्बर",
-  "ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்", "திசம்பர்",
-]);
+const MONTH_CANONICAL: Record<string, string> = {
+  january: "january", february: "february", march: "march", april: "april", may: "may",
+  june: "june", july: "july", august: "august", september: "september", october: "october",
+  november: "november", december: "december",
+  जनवरी: "january", फरवरी: "february", फ़रवरी: "february", मार्च: "march", अप्रैल: "april", मई: "may",
+  जून: "june", जुलाई: "july", अगस्त: "august", सितंबर: "september", सितम्बर: "september",
+  अक्टूबर: "october", अक्तूबर: "october", नवंबर: "november", दिसंबर: "december", दिसम्बर: "december",
+  ஜனவரி: "january", பிப்ரவரி: "february", மார்ச்: "march", ஏப்ரல்: "april", மே: "may", ஜூன்: "june",
+  ஜூலை: "july", ஆகஸ்ட்: "august", செப்டம்பர்: "september", அக்டோபர்: "october", நவம்பர்: "november",
+  டிசம்பர்: "december", திசம்பர்: "december",
+};
 
 /**
  * Put day+month in the same order everywhere: "15 December 2026" and "December 15, 2026"
  * both become "december 15 2026".
  */
 function canonicalizeDates(s: string): string {
-  const toks = s.split(" ").filter(Boolean);
+  const raw = s.split(" ").filter(Boolean);
+  const toks = raw.map((t) => MONTH_CANONICAL[t] ?? t);
   const out: string[] = [];
   let i = 0;
   while (i < toks.length) {
     const a = toks[i]!;
     const b = toks[i + 1];
-    if (/^\d{1,2}$/.test(a) && b !== undefined && MONTH_WORDS.has(b)) {
+    if (/^\d{1,2}$/.test(a) && b !== undefined && MONTH_CANONICAL[b] !== undefined) {
       out.push(b, a);
       i += 2;
       continue;
     }
-    if (MONTH_WORDS.has(a) && b !== undefined && /^\d{1,2}$/.test(b)) {
+    if (MONTH_CANONICAL[a] !== undefined && b !== undefined && /^\d{1,2}$/.test(b)) {
       out.push(a, b);
       i += 2;
       continue;

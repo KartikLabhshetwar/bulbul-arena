@@ -73,8 +73,10 @@
       "name": "@bulbul-arena/api",
       "dependencies": {
         "@bulbul-arena/db": "workspace:*",
+        "@bulbul-arena/evals": "workspace:*",
         "@trpc/client": "catalog:",
         "@trpc/server": "catalog:",
+        "drizzle-orm": "1.0.0-rc.6",
         "zod": "catalog:",
       },
       "devDependencies": {

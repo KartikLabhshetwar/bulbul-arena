@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0-seed",
-  "note": "Seed corpus: 1 prompt per category per language (6 categories × 3 languages). Expand to 60 (10 per category) before running the full arena. Prompt ids are immutable; never edit text in place — add a new id.",
+  "version": "0.2",
+  "note": "36 prompts: 2 per category per language (6 categories × 3 languages × 2). Prompt ids are immutable; never edit text in place — add a new id.",
   "prompts": [
     {
       "id": "CM-HI-001",
@@ -249,6 +249,261 @@
       ],
       "difficulty": 3,
       "notes": "4-turn code-mix dialogue with ₹ amount"
+    },
+    {
+      "id": "CM-HI-002",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "delivery",
+      "text": "सुनो, मेरा parcel कल शाम तक deliver हो जाएगा ना? tracking link भेज दो please।",
+      "tags": [
+        "code-mix",
+        "delivery"
+      ],
+      "difficulty": 2,
+      "notes": "Hinglish delivery follow-up"
+    },
+    {
+      "id": "CM-EN-002",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "Hey, can you send the invoice on WhatsApp? Mera email check nahi ho raha.",
+      "tags": [
+        "code-mix",
+        "billing"
+      ],
+      "difficulty": 2,
+      "notes": "English-first with a Hindi clause"
+    },
+    {
+      "id": "CM-TA-002",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "delivery",
+      "text": "Anna, இந்த order-ஐ tomorrow morning-க்கு dispatch பண்ண முடியுமா? Customer wait பண்றாங்க.",
+      "tags": [
+        "code-mix",
+        "delivery"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish logistics line with English verbs"
+    },
+    {
+      "id": "NP-HI-002",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "appointment",
+      "text": "श्रीमती लक्ष्मी नारायणन, तिरुचिरापल्ली से, चेन्नई के कावेरी अस्पताल में डॉ. राघवेंद्र से मिलने आई हैं।",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Four hard names/places in one Hindi sentence",
+      "critical": [
+        "लक्ष्मी नारायणन",
+        "तिरुचिरापल्ली",
+        "कावेरी",
+        "राघवेंद्र"
+      ]
+    },
+    {
+      "id": "NP-EN-002",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "Please book a cab for Mrs. Lakshmi Narayanan from Tiruchirappalli to Kaveri Hospital, Chennai.",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Same name/place family in English-India",
+      "critical": [
+        "Lakshmi Narayanan",
+        "Tiruchirappalli",
+        "Kaveri Hospital",
+        "Chennai"
+      ]
+    },
+    {
+      "id": "NP-TA-002",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "திருமதி லட்சுமி நாராயணன், திருச்சிராப்பள்ளியில் இருந்து காவேரி மருத்துவமனை, சென்னைக்கு வருகிறார்.",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Tamil rendering of the second name/place test",
+      "critical": [
+        "லட்சுமி நாராயணன்",
+        "திருச்சிராப்பள்ளி",
+        "காவேரி",
+        "சென்னை"
+      ]
+    },
+    {
+      "id": "NM-HI-002",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "आपके खाते से ₹18,750 का UPI हस्तांतरण 3 जनवरी 2027 को हुआ है।",
+      "tags": [
+        "currency",
+        "date",
+        "upi"
+      ],
+      "difficulty": 2,
+      "notes": "UPI amount with Indian digit grouping and date"
+    },
+    {
+      "id": "NM-EN-002",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "The total is ₹12,480. Pay before 28 February 2027 to avoid a ₹350 late fee.",
+      "tags": [
+        "currency",
+        "date",
+        "fee"
+      ],
+      "difficulty": 2,
+      "notes": "Two amounts + date in English-India"
+    },
+    {
+      "id": "NM-TA-002",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "உங்கள் card-இல் இருந்து ₹7,340 22 ஜனவரி 2027 அன்று debit ஆனது.",
+      "tags": [
+        "currency",
+        "date",
+        "code-mix"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish transaction alert with amount and date"
+    },
+    {
+      "id": "EM-HI-002",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "अरे वाह! तुमने सच में मेरा पूरा project समय पर पूरा कर दिया, धन्यवाद!",
+      "tags": [
+        "happy",
+        "excited"
+      ],
+      "difficulty": 2,
+      "notes": "Happy/excited praise"
+    },
+    {
+      "id": "EM-EN-002",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "Listen carefully — I am not going to repeat this again. Send the report by six tonight.",
+      "tags": [
+        "stern",
+        "urgent"
+      ],
+      "difficulty": 2,
+      "notes": "Stern, urgent manager tone"
+    },
+    {
+      "id": "EM-TA-002",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "அருமை! நீங்கள் சொன்னபடி எல்லாம் நேரத்துக்கு முடிந்துவிட்டது, ரொம்ப சந்தோஷம்!",
+      "tags": [
+        "happy",
+        "excited"
+      ],
+      "difficulty": 2,
+      "notes": "Warm happy Tamil line"
+    },
+    {
+      "id": "LN-HI-002",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "रेलवे ने घोषणा की है कि दिल्ली से जयपुर जाने वाली सुबह की ट्रेन अब रोज़ाना चलेगी। यात्री अब कम से कम दो घंटे पहले टिकट बुक कर सकते हैं।",
+      "tags": [
+        "news",
+        "long"
+      ],
+      "difficulty": 2,
+      "notes": "Two-sentence railway announcement"
+    },
+    {
+      "id": "LN-EN-002",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "The new metro line will connect the airport to the city centre in thirty-five minutes. Trains will run every eight minutes during peak hours, and tickets can be bought through the mobile app.",
+      "tags": [
+        "news",
+        "long"
+      ],
+      "difficulty": 2,
+      "notes": "Two-sentence transit news bulletin"
+    },
+    {
+      "id": "LN-TA-002",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "புதிய மெட்ரோ ரயில் பாதை விமான நிலையத்தை நகர மையத்துடன் இணைக்கும். உச்ச நேரங்களில் எட்டு நிமிடங்களுக்கு ஒருமுறை ரயில்கள் இயக்கப்படும்.",
+      "tags": [
+        "news",
+        "long"
+      ],
+      "difficulty": 2,
+      "notes": "Two-sentence Tamil transit news"
+    },
+    {
+      "id": "CV-HI-002",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: नमस्ते, मैं डॉक्टर की अपॉइंटमेंट शिफ्ट करना चाहती हूँ।\nSPEAKER_2: कल सुबह 11 बजे खाली है?\nSPEAKER_1: हाँ, 11 बजे ठीक है।\nSPEAKER_2: ठीक है, शिफ्ट कर दिया।",
+      "tags": [
+        "dialogue",
+        "2-speaker"
+      ],
+      "difficulty": 3,
+      "notes": "4-turn appointment reschedule; two voices"
+    },
+    {
+      "id": "CV-EN-002",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: Hi, I would like to change my doctor's appointment.\nSPEAKER_2: The doctor is free tomorrow at 11 a.m.\nSPEAKER_1: That works for me.\nSPEAKER_2: Done — see you tomorrow at eleven.",
+      "tags": [
+        "dialogue",
+        "2-speaker"
+      ],
+      "difficulty": 2,
+      "notes": "4-turn appointment reschedule"
+    },
+    {
+      "id": "CV-TA-002",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: வணக்கம், என் doctor appointment-ஐ மாற்ற வேண்டும்.\nSPEAKER_2: நாளை காலை 11 மணிக்கு இடம் உள்ளது.\nSPEAKER_1: சரி, அதுவே எனக்கு ஏற்றது.\nSPEAKER_2: மாற்றிவிட்டேன், நாளை சந்திப்போம்.",
+      "tags": [
+        "dialogue",
+        "2-speaker"
+      ],
+      "difficulty": 3,
+      "notes": "4-turn Tanglish appointment reschedule"
     }
   ]
 }
