@@ -98,7 +98,7 @@ packages/
   ui/                 shared UI components
   config/             shared tsconfig
 corpus/
-  prompts.json        seed prompts (expand to 60: 6 categories × 3 languages)
+  prompts.json        108 prompts (6 categories × 3 languages × 6; add a new id to extend)
 data/
   clips/              WAV clips (run_id.wav) — committed for deploy
   reports/            bug_cards.json / .md, results.csv

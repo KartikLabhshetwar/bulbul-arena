@@ -46,7 +46,7 @@ ssh -o StrictHostKeyChecking=no -R 80:localhost:3000 nokey@localhost.run
    - Both `transcribe` and `verbatim` transcripts: `The total is twelve thousand four hundred and ninety rupees...`
    - Flash reads **12,480 as 12,490**; Bulbul v4 Pro reads it correctly (`twelve thousand four hundred and eighty`). Suggest checking number verbalisation for 5-digit amounts ending in `80`.
 3. **Round-trip STT code-mix script changes (P0, STT, 4 cards)** — `CV-HI-003` and `CV-TA-006` (both models): Saaras `codemix` switches Hindi/Tamil loanwords to Latin (`बिल`→`bill`, `रेफरेंस नंबर`→`reference number`, `டாக்டர்`→`Doctor`, phone/name script), while `verbatim` keeps the spoken script. Labelled STT script/word, not TTS.
-4. **Aggregate snapshot (108 prompts, 216 clips)** — auto score (0–100): Bulbul v4 Pro **96.7** vs v4 Flash **96.6**; mean round-trip WER 2.9% vs 3.6%, CER 1.1% vs 1.5%, critical-token accuracy 98.9% vs 99.5%. Human votes: 1 so far (arena needs listeners).
+4. **Aggregate snapshot (108 prompts, 216 clips)** — auto score (0–100): Bulbul v4 Pro **96.7** vs v4 Flash **96.6**; mean round-trip WER 2.9% vs 3.6%, CER 1.1% vs 1.5%, critical-token accuracy 98.9% vs 99.5%. Human votes: 2 test votes so far (arena needs real listeners).
 
 ## Feedback form copy (2 submissions × 5 pts)
 
@@ -57,7 +57,7 @@ Open the Tally feedback form linked on the hackathon site and submit two separat
 > Product: Saaras v4 (`saaras:v4`)
 > What I built: round-trip evaluation of Bulbul TTS across 108 prompts (hi/en/ta) using Saaras v4 with `mode=auto` (codemix/transcribe) and a `verbatim` cross-check.
 > Bug: on ta-IN audio saying ₹850 (`எண்ணூற்று ஐம்பது`), `mode=codemix` and `mode=transcribe` return `₹250` while `mode=verbatim` returns `எண்ணூற்று ஐம்பது`. Reproduce with prompt id CM-TA-001 (clip BUG-eebd71362b35 in my repo). Expected `850` in the digit-mode transcript.
-> Also: `keyterms` works only on `saaras:v4` but fails with 400 on `saaras:v3` (error is clear, good), and Tamil month words in prompts (`ஜனவரி`) come back as `January` in codemix — documenting the intended mode for mixed-script prompts would help.
+> Also: `keyterms` works only on `saaras:v4` but fails with 400 on `saaras:v3` (error is clear, good), and Tamil month words in prompts (`ஜனவரி`) come back as `January` in codemix — documenting the intended mode for mixed-script prompts would help. On CV-HI-003 / CV-TA-006, codemix switches spoken loanwords to Latin (`बिल`→`bill`, `டாக்டர்`→`Doctor`) while verbatim keeps the spoken script.
 > Link: https://github.com/KartikLabhshetwar/bulbul-arena/blob/main/data/reports/bug_cards.md
 
 **Entry 2 — Bulbul v4 Flash number misread:**
@@ -96,7 +96,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 | 0–7s | Dashboard hero + stats (108/108 prompts, 216 clips, 6 bug cards) | "We tried to break Sarvam's newest voice, in public. 108 hard prompts across Hindi, English-India and Tamil, 216 clips, two models." |
 | 7–18s | Scoreboard table + category/language tables | "Bulbul v4 Pro vs v4 Flash: auto scores, WER, CER, critical-token accuracy — and every category broken out." |
 | 18–32s | Blind Arena: play A, play B, vote, reveal, Elo panel moves | "Listeners vote blind on the same sentence. Models are revealed after the vote. Votes become a Bradley–Terry Elo with bootstrap confidence intervals." |
-| 32–46s | Bug cards page: expand both cards and play failing clip | "Every failure becomes a reproducible bug card. A verbatim re-transcription tells whether Bulbul or Saaras failed: we caught a Tamil ₹850→₹250 STT bug and a ₹12,480→12,490 TTS misread." |
+| 32–46s | Bug cards page: scroll the 6 cards, expand the ₹850 and ₹12,480 ones and play a failing clip | "Every failure becomes a reproducible bug card. A verbatim re-transcription tells whether Bulbul or Saaras failed: we caught a Tamil ₹850→₹250 STT bug and a ₹12,480→12,490 TTS misread." |
 | 46–60s | Methodology → repo README | "Metrics, thresholds and failures are documented and reproducible with one command. Repo and live link are in the post — go vote in the arena." |
 
 ## Leaderboard checklist (max 100 pts)

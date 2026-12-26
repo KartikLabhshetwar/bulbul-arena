@@ -94,7 +94,7 @@ Do **not** add a 4th product to the code just for points — max 3 count.
 ### 3.4 MVP vs stretch vs cut
 
 **MVP (must exist by end of Dec 27):**
-- 60-prompt corpus, 3 languages (Hindi, English-India, Tamil) × 6 categories
+- 108-prompt corpus, 3 languages (Hindi, English-India, Tamil) × 6 categories × 6 prompts each
 - Auto-eval for all clips; 2 models (v4 Pro + the best public baseline available on Indus — confirm in Discord)
 - `/arena` blind vote + `/` Elo leaderboard + `/bugs` list
 - 1 conversational dialogue test
@@ -252,7 +252,7 @@ Every card must be reproducible by a stranger in < 1 minute.
 
 - [ ] `GET /` renders leaderboard with ≥ 1 language tab, Elo ± CI, n votes
 - [ ] ≥ 120 rated pairs by ≥ 6 distinct raters (or ≥ 60 pairs if time is short — state the n honestly)
-- [ ] All 60 prompts synthesized on ≥ 2 models; auto-eval on every run
+- [x] All 108 prompts synthesized on 2 models (216 clips); auto-eval on every run
 - [ ] ≥ 10 bug cards exportable as JSON + Markdown; 2 submitted via Tally feedback form
 - [ ] `/methodology` explains every metric and linkage to code
 - [ ] 1 conversation dialogue playable with per-turn audio
@@ -321,7 +321,7 @@ packages/
   ui/                 # shared UI components
   config/             # shared tsconfig
 corpus/
-  prompts.json        # seed prompts (expand to 60: 6 categories × 3 languages)
+  prompts.json        # 108 prompts (6 categories × 3 languages × 6; add new ids to extend)
 data/
   clips/              # WAV files (run_id.wav) — committed for deploy
   reports/            # bug_cards.json, bug_cards.md, results.csv
@@ -443,7 +443,7 @@ prompt → TTS(bulbul) → save wav → ffmpeg stats → Saaras STT → metrics 
 - **Retries:** 3× exponential backoff on 429/5xx; log latency only for successful first attempts.
 - **Concurrency:** `Semaphore(4)` (TS async pool / `p-limit`) — stay under rate limits (confirm on Discord; assume low until known).
 - **Caching:** never re-synthesize an existing clip; `--slice category=emotion,lang=hi-IN` for partial reruns.
-- **Costs:** ~60 prompts × 3 languages? → MVP: 60 prompts × 2 models × 1 voice = 120 clips (~few minutes of audio). Add voices only where it matters (one male + one female on 20 prompts).
+- **Costs:** 108 prompts × 2 models × 1 voice = **216 clips** (~15 min of audio, ~1 min wall-clock at concurrency 5). Add voices only where it matters (one male + one female on selected prompts).
 - **Most important failure mode to avoid:** losing old results when the corpus changes. Version the corpus: prompt `id` is immutable; adding a new prompt is a new id; report ties to corpus version.
 
 ### 5.7 Config & env
@@ -474,7 +474,7 @@ varlock schema lives in `apps/server/.env.schema` (Sarvam vars are sensitive, re
 | When | Do | Leave done | Points stage |
 |---|---|---|---|
 | **Dec 25 (today)** | Register Luma → join Discord → read Beta Testers client guide (model id, voices, tag syntax, limits) → get Indus key → create public repo + README stub → commit a script that calls Bulbul on 1 line | repo live, first clip, day-1 commit | Started (5) |
-| **Dec 26** | Write 60 prompts (3 languages × 6 categories), review typo check; build `packages/harness` runner + normalizer + WER/CER/critical tokens + ffprobe artifacts; run all prompts on v4 Pro + baseline; first bug cards from flags | 120 clips + auto-eval table + ≥5 bug cards | Building (15) |
+| **Dec 26** | Write 108 prompts (3 languages × 6 categories × 6), review typo check; build `packages/harness` runner + normalizer + WER/CER/critical tokens + WAV metrics; run all prompts on v4 Pro + baseline; first bug cards from flags | 216 clips + auto-eval table + 6 bug cards | Building (15) |
 | **Dec 27** | Build `/arena` vote UI + `arena.vote` + Elo/bootstrap (tRPC); deploy; invite 8+ raters in Discord; start collecting votes; build `/` scoreboard page; write `/methodology` | live URL, leaderboard, votes flowing | Building→Shipped later |
 | **Dec 28** | Reach ≥3 votes/pair; build `/bugs` page + JSON/MD export; conversation dialogues (4 turns), 105B explain/fix prompts; submit **feedback form #1**; post #1 on X/LinkedIn with A/B clip | bug cards + post #1 + kudos #1 | — |
 | **Dec 29** | Stretch: branching audio drama `/studio` + "two Bulbul agents" clip; record 60–90 s demo video; finalize README + `make run`; submit **feedback form #2**; post #2; update form → `shipped` | shipped state, 2 posts, 2 kudos | Shipped (25) |
