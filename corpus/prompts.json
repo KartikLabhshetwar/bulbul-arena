@@ -1,6 +1,6 @@
 {
-  "version": "0.2",
-  "note": "36 prompts: 2 per category per language (6 categories × 3 languages × 2). Prompt ids are immutable; never edit text in place — add a new id.",
+  "version": "0.3",
+  "note": "108 prompts: 6 per category per language (6 categories × 3 languages × 6). Prompt ids are immutable; never edit text in place — add a new id.",
   "prompts": [
     {
       "id": "CM-HI-001",
@@ -504,6 +504,1062 @@
       ],
       "difficulty": 3,
       "notes": "4-turn Tanglish appointment reschedule"
+    },
+    {
+      "id": "CM-HI-003",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "delivery",
+      "text": "सुनो, मेरा order अभी तक ship नहीं हुआ है, tracking link WhatsApp पर भेज दो।",
+      "tags": [
+        "code-mix",
+        "delivery"
+      ],
+      "difficulty": 2,
+      "notes": "Hinglish order-support sentence"
+    },
+    {
+      "id": "CM-HI-004",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "Doctor ने कहा है कि medicine सुबह नाश्ते के बाद लेनी है, रात में नहीं।",
+      "tags": [
+        "code-mix",
+        "health"
+      ],
+      "difficulty": 2,
+      "notes": "Doctor instructions with English medical terms"
+    },
+    {
+      "id": "CM-HI-005",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "support",
+      "text": "Bank ने SMS भेजा है कि आपका KYC update नहीं हुआ है, आज branch जाओ।",
+      "tags": [
+        "code-mix",
+        "banking"
+      ],
+      "difficulty": 2,
+      "notes": "Banking KYC notification"
+    },
+    {
+      "id": "CM-HI-006",
+      "category": "code-mix",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "इस weekend हम लोग Goa जा रहे हैं, ticket और hotel booking हो गई है, अब cab arrange करो।",
+      "tags": [
+        "code-mix",
+        "travel"
+      ],
+      "difficulty": 3,
+      "notes": "Travel planning with multiple English nouns"
+    },
+    {
+      "id": "CM-EN-003",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "Please recharge my phone today — meri validity kal expire ho rahi hai.",
+      "tags": [
+        "code-mix",
+        "recharge"
+      ],
+      "difficulty": 2,
+      "notes": "English request with Hindi clause"
+    },
+    {
+      "id": "CM-EN-004",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "The AC technician said he will come at 4 baje, please confirm if the slot is free.",
+      "tags": [
+        "code-mix",
+        "home-service"
+      ],
+      "difficulty": 2,
+      "notes": "Home-service appointment code-mix"
+    },
+    {
+      "id": "CM-EN-005",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "Can you send the GST invoice to the accounts team? Actually company email change ho gaya hai.",
+      "tags": [
+        "code-mix",
+        "billing"
+      ],
+      "difficulty": 2,
+      "notes": "Billing request switching to Hindi clause"
+    },
+    {
+      "id": "CM-EN-006",
+      "category": "code-mix",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Mummy, I reached safely, train late thi but cab mil gayi, don't worry.",
+      "tags": [
+        "code-mix",
+        "reassurance"
+      ],
+      "difficulty": 2,
+      "notes": "English with Hindi predicates"
+    },
+    {
+      "id": "CM-TA-003",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "delivery",
+      "text": "Anna, என் order இன்னும் deliver ஆகல, tracking details WhatsApp-ல அனுப்புங்க.",
+      "tags": [
+        "code-mix",
+        "delivery"
+      ],
+      "difficulty": 2,
+      "notes": "Tanglish delivery follow-up"
+    },
+    {
+      "id": "CM-TA-004",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "Doctor இன்று evening 6 மணிக்கு வருவார், prescription pharmacy-க்கு அனுப்பிடுங்க.",
+      "tags": [
+        "code-mix",
+        "health"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish clinic instructions"
+    },
+    {
+      "id": "CM-TA-005",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "support",
+      "text": "Bank SMS-ல் KYC update ஆகணும்-னு சொல்லிருக்காங்க, நாளைக்கு branch-க்கு போகணும்.",
+      "tags": [
+        "code-mix",
+        "banking"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish banking reminder"
+    },
+    {
+      "id": "CM-TA-006",
+      "category": "code-mix",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "Weekend-ல family-ஓட Ooty போறோம், hotel booking confirm ஆயிடுச்சு.",
+      "tags": [
+        "code-mix",
+        "travel"
+      ],
+      "difficulty": 2,
+      "notes": "Tanglish travel plan"
+    },
+    {
+      "id": "NP-HI-003",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "appointment",
+      "text": "श्रीमती लक्ष्मी नारायणन, तिरुचिरापल्ली से, कावेरी अस्पताल चेन्नई में डॉक्टर सुब्रमण्यम से मिलना चाहती हैं।",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Long South-Indian names and cities in Hindi",
+      "critical": [
+        "लक्ष्मी",
+        "नारायणन",
+        "तिरुचिरापल्ली",
+        "कावेरी",
+        "सुब्रमण्यम",
+        "चेन्नई"
+      ]
+    },
+    {
+      "id": "NP-HI-004",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "महेश्वरी ट्रेडर्स, नागपुर के मालिक राजेश अग्रवाल ने कोलकाता में नई दुकान खोली है।",
+      "tags": [
+        "person",
+        "place",
+        "business"
+      ],
+      "difficulty": 3,
+      "notes": "Business names and city names",
+      "critical": [
+        "महेश्वरी",
+        "नागपुर",
+        "राजेश",
+        "अग्रवाल",
+        "कोलकाता"
+      ]
+    },
+    {
+      "id": "NP-HI-005",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "प्रोफेसर भार्गवराव और डॉक्टर सुब्रमण्यम भोपाल में सेमिनार दे रहे हैं।",
+      "tags": [
+        "person",
+        "place",
+        "title"
+      ],
+      "difficulty": 3,
+      "notes": "Titles plus difficult names",
+      "critical": [
+        "भार्गवराव",
+        "सुब्रमण्यम",
+        "भोपाल"
+      ]
+    },
+    {
+      "id": "NP-HI-006",
+      "category": "names-places",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "मीरा माहेश्वरी जयपुर के भास्कर विद्यालय में पढ़ती हैं और हवा महल के पास रहती हैं।",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Person, school and landmark",
+      "critical": [
+        "मीरा",
+        "माहेश्वरी",
+        "जयपुर",
+        "भास्कर",
+        "हवा"
+      ]
+    },
+    {
+      "id": "NP-EN-003",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "Ms. Lakshmi Narayanan from Tiruchirappalli wants to meet Dr. Subramanyam at Kaveri Hospital, Chennai.",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Long Indian names and cities in English",
+      "critical": [
+        "Lakshmi",
+        "Narayanan",
+        "Tiruchirappalli",
+        "Subramanyam",
+        "Kaveri",
+        "Chennai"
+      ]
+    },
+    {
+      "id": "NP-EN-004",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Rajesh Agrawal, owner of Maheshwari Traders in Nagpur, opened a new shop in Kolkata.",
+      "tags": [
+        "person",
+        "place",
+        "business"
+      ],
+      "difficulty": 3,
+      "notes": "Business announcement with Indian names",
+      "critical": [
+        "Rajesh",
+        "Agrawal",
+        "Maheshwari",
+        "Nagpur",
+        "Kolkata"
+      ]
+    },
+    {
+      "id": "NP-EN-005",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Professor Bhargav Rao and Dr. Venkataraghavan are speaking at a seminar in Bhopal.",
+      "tags": [
+        "person",
+        "place",
+        "title"
+      ],
+      "difficulty": 3,
+      "notes": "Titles and a long South-Indian surname",
+      "critical": [
+        "Bhargav",
+        "Venkataraghavan",
+        "Bhopal"
+      ]
+    },
+    {
+      "id": "NP-EN-006",
+      "category": "names-places",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Meera Maheshwari studies at Bhaskar Vidyalaya in Jaipur and lives near Hawa Mahal.",
+      "tags": [
+        "person",
+        "place",
+        "landmark"
+      ],
+      "difficulty": 3,
+      "notes": "School name and landmark",
+      "critical": [
+        "Meera",
+        "Maheshwari",
+        "Bhaskar",
+        "Jaipur",
+        "Hawa",
+        "Mahal"
+      ]
+    },
+    {
+      "id": "NP-TA-003",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "திருமதி லட்சுமி நாராயணன், திருச்சிராப்பள்ளியில் இருந்து காவேரி மருத்துவமனை, சென்னைக்கு வருகிறார்.",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Long Tamil names and cities",
+      "critical": [
+        "லட்சுமி",
+        "நாராயணன்",
+        "திருச்சிராப்பள்ளி",
+        "காவேரி",
+        "சென்னை"
+      ]
+    },
+    {
+      "id": "NP-TA-004",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "மகேஷ்வரி டிரேடர்ஸ், நாக்பூர் உரிமையாளர் ராஜேஷ் அகர்வால் கொல்கத்தாவில் புதிய கடை தொடங்கினார்.",
+      "tags": [
+        "person",
+        "place",
+        "business"
+      ],
+      "difficulty": 3,
+      "notes": "Business and person names in Tamil",
+      "critical": [
+        "மகேஷ்வரி",
+        "நாக்பூர்",
+        "ராஜேஷ்",
+        "அகர்வால்",
+        "கொல்கத்தா"
+      ]
+    },
+    {
+      "id": "NP-TA-005",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "பேராசிரியர் பார்கவ்ராவ் மற்றும் டாக்டர் வெங்கடராகவன் போபாலில் கருத்தரங்கம் நடத்துகிறார்கள்.",
+      "tags": [
+        "person",
+        "place",
+        "title"
+      ],
+      "difficulty": 3,
+      "notes": "Titles with difficult Sanskrit-derived names",
+      "critical": [
+        "பார்கவ்ராவ்",
+        "வெங்கடராகவன்",
+        "போபாலில்"
+      ]
+    },
+    {
+      "id": "NP-TA-006",
+      "category": "names-places",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "மீரா மகேஷ்வரி ஜெய்ப்பூரில் உள்ள பாஸ்கர் பள்ளியில் படிக்கிறார்.",
+      "tags": [
+        "person",
+        "place"
+      ],
+      "difficulty": 3,
+      "notes": "Person and school in a Tamil sentence",
+      "critical": [
+        "மீரா",
+        "மகேஷ்வரி",
+        "ஜெய்ப்பூரில்",
+        "பாஸ்கர்"
+      ]
+    },
+    {
+      "id": "NM-HI-003",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "आपके बैंक खाते से ₹8,475 का UPI भुगतान 3 फरवरी 2027 को हुआ है।",
+      "tags": [
+        "currency",
+        "date",
+        "upi"
+      ],
+      "difficulty": 3,
+      "notes": "Amount plus date in Hindi"
+    },
+    {
+      "id": "NM-HI-004",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "लोन की ब्याज दर 9.25% है और हर महीने ₹1,240 की किस्त 5 तारीख को कटेगी।",
+      "tags": [
+        "percent",
+        "currency",
+        "emi"
+      ],
+      "difficulty": 3,
+      "notes": "Percentage, EMI and date"
+    },
+    {
+      "id": "NM-HI-005",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "support",
+      "text": "आपका OTP 4 8 2 7 1 5 है, किसी को मत बताइए।",
+      "tags": [
+        "otp",
+        "digits"
+      ],
+      "difficulty": 2,
+      "notes": "Spaced 6-digit OTP"
+    },
+    {
+      "id": "NM-HI-006",
+      "category": "numbers-money",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "बिजली का बिल ₹3,620 है, 10% जल्द भुगतान छूट मिलेगी अगर 18 जनवरी तक जमा करें।",
+      "tags": [
+        "currency",
+        "percent",
+        "date"
+      ],
+      "difficulty": 3,
+      "notes": "Bill amount, discount and deadline"
+    },
+    {
+      "id": "NM-EN-003",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "₹12,480 was debited from your account on 28 February 2027; call 1800 123 4567 for help.",
+      "tags": [
+        "currency",
+        "date",
+        "helpline"
+      ],
+      "difficulty": 3,
+      "notes": "Amount, date and phone number"
+    },
+    {
+      "id": "NM-EN-004",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "Your loan interest rate is 9.25%, and the ₹1,240 EMI will be deducted on the 5th of every month.",
+      "tags": [
+        "percent",
+        "currency",
+        "emi"
+      ],
+      "difficulty": 3,
+      "notes": "Percentage, EMI and ordinal date"
+    },
+    {
+      "id": "NM-EN-005",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "Your OTP is 4 8 2 7 1 5. Do not share it with anyone.",
+      "tags": [
+        "otp",
+        "digits"
+      ],
+      "difficulty": 2,
+      "notes": "Spaced 6-digit OTP"
+    },
+    {
+      "id": "NM-EN-006",
+      "category": "numbers-money",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "The electricity bill is ₹3,620; pay by 18 January to get a 10% early-payment discount.",
+      "tags": [
+        "currency",
+        "percent",
+        "date"
+      ],
+      "difficulty": 3,
+      "notes": "Bill amount, discount and deadline"
+    },
+    {
+      "id": "NM-TA-003",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "உங்கள் account-இல் இருந்து ₹8,475 UPI payment 3 பிப்ரவரி 2027 அன்று போனது.",
+      "tags": [
+        "currency",
+        "date",
+        "upi"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish amount and date"
+    },
+    {
+      "id": "NM-TA-004",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "Loan interest rate 9.25%, மாதம் ₹1,240 EMI 5-ஆம் தேதி கழிக்கப்படும்.",
+      "tags": [
+        "percent",
+        "currency",
+        "emi"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish percentage and EMI"
+    },
+    {
+      "id": "NM-TA-005",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "support",
+      "text": "உங்கள் OTP 4 8 2 7 1 5, யாரிடமும் சொல்லாதீர்கள்.",
+      "tags": [
+        "otp",
+        "digits"
+      ],
+      "difficulty": 2,
+      "notes": "Spaced 6-digit OTP in Tamil"
+    },
+    {
+      "id": "NM-TA-006",
+      "category": "numbers-money",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "மின்சாரக் கட்டணம் ₹3,620, 18 ஜனவரி வரை கட்டினால் 10% தள்ளுபடி கிடைக்கும்.",
+      "tags": [
+        "currency",
+        "percent",
+        "date"
+      ],
+      "difficulty": 3,
+      "notes": "Tamil bill amount, discount and deadline"
+    },
+    {
+      "id": "EM-HI-003",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "सच में? तुमने मेरा पूरा प्लान बदल दिया, अब मुझे क्या करना है!",
+      "tags": [
+        "angry",
+        "frustrated"
+      ],
+      "difficulty": 2,
+      "notes": "Annoyed/frustrated exclamation"
+    },
+    {
+      "id": "EM-HI-004",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "बस एक मिनट, बेबी सो रहा है, बहुत धीरे बोलो।",
+      "tags": [
+        "whisper",
+        "soft"
+      ],
+      "difficulty": 2,
+      "notes": "Quiet whisper-like request"
+    },
+    {
+      "id": "EM-HI-005",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "वाह! हमने फाइनल जीत लिया, यह तो कमाल हो गया!",
+      "tags": [
+        "excited",
+        "happy"
+      ],
+      "difficulty": 2,
+      "notes": "Excited celebration"
+    },
+    {
+      "id": "EM-HI-006",
+      "category": "emotion",
+      "language": "hi-IN",
+      "useCase": "general",
+      "text": "कल से बारिश हो रही है, सड़कें बंद हैं, आज ऑफिस नहीं जा सकता।",
+      "tags": [
+        "sad",
+        "tired"
+      ],
+      "difficulty": 2,
+      "notes": "Low-energy tired complaint"
+    },
+    {
+      "id": "EM-EN-003",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Are you serious? You changed the whole plan without telling me!",
+      "tags": [
+        "angry",
+        "frustrated"
+      ],
+      "difficulty": 2,
+      "notes": "Annoyed exclamation"
+    },
+    {
+      "id": "EM-EN-004",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "Shh, the baby is sleeping — please speak very softly.",
+      "tags": [
+        "whisper",
+        "soft"
+      ],
+      "difficulty": 2,
+      "notes": "Whisper instruction"
+    },
+    {
+      "id": "EM-EN-005",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "We won the final! I can't believe it — this is amazing!",
+      "tags": [
+        "excited",
+        "happy"
+      ],
+      "difficulty": 2,
+      "notes": "Excited celebration"
+    },
+    {
+      "id": "EM-EN-006",
+      "category": "emotion",
+      "language": "en-IN",
+      "useCase": "general",
+      "text": "It has been raining since yesterday and the roads are flooded; I feel so tired.",
+      "tags": [
+        "sad",
+        "tired"
+      ],
+      "difficulty": 2,
+      "notes": "Low-energy tired complaint"
+    },
+    {
+      "id": "EM-TA-003",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "உண்மையாகவா? என் plan-ஐ எல்லாம் மாற்றிவிட்டீர்கள், இப்போது என்ன செய்ய?",
+      "tags": [
+        "angry",
+        "frustrated"
+      ],
+      "difficulty": 2,
+      "notes": "Annoyed Tanglish exclamation"
+    },
+    {
+      "id": "EM-TA-004",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "கொஞ்சம் மெதுவா பேசுங்க, குழந்தை தூங்குது.",
+      "tags": [
+        "whisper",
+        "soft"
+      ],
+      "difficulty": 2,
+      "notes": "Quiet whisper-like request"
+    },
+    {
+      "id": "EM-TA-005",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "ஜெயிச்சிட்டோம்! Final-ல நாம்தான் winner, நம்பவே முடியல!",
+      "tags": [
+        "excited",
+        "happy"
+      ],
+      "difficulty": 2,
+      "notes": "Excited Tanglish celebration"
+    },
+    {
+      "id": "EM-TA-006",
+      "category": "emotion",
+      "language": "ta-IN",
+      "useCase": "general",
+      "text": "நேற்று முதல் மழை, சாலைகள் மூழ்கிட்டாங்க, ரொம்ப tired-ஆ இருக்கு.",
+      "tags": [
+        "sad",
+        "tired"
+      ],
+      "difficulty": 2,
+      "notes": "Low-energy Tanglish complaint"
+    },
+    {
+      "id": "LN-HI-003",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "मौसम विभाग ने चेतावनी दी है कि गुरुवार को मुंबई और ठाणे में भारी बारिश होगी। स्कूलों को दो दिन के लिए बंद रखने का आदेश दिया गया है।",
+      "tags": [
+        "news",
+        "long",
+        "weather"
+      ],
+      "difficulty": 2,
+      "notes": "Two-sentence weather bulletin"
+    },
+    {
+      "id": "LN-HI-004",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "भारतीय रेलवे ने वंदे भारत एक्सप्रेस को पुणे से नागपुर तक बढ़ाने की घोषणा की है। नई सेवा 12 मार्च से सुबह 7 बजे शुरू होगी।",
+      "tags": [
+        "news",
+        "long",
+        "railway"
+      ],
+      "difficulty": 3,
+      "notes": "Railway announcement with place and time"
+    },
+    {
+      "id": "LN-HI-005",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "डॉक्टर सुनीता राव ने बताया कि नए अस्पताल में 120 बिस्तर और 24 घंटे आपातकालीन सेवा होगी। उद्घाटन अगले महीने के पहले सप्ताह में होगा।",
+      "tags": [
+        "news",
+        "long",
+        "health"
+      ],
+      "difficulty": 3,
+      "notes": "Hospital announcement with numbers"
+    },
+    {
+      "id": "LN-HI-006",
+      "category": "long-narration",
+      "language": "hi-IN",
+      "useCase": "news",
+      "text": "राष्ट्रीय शिक्षा मंत्रालय ने कहा है कि अगले सत्र से सभी सरकारी स्कूलों में डिजिटल लाइब्रेरी खुलेगी। शिक्षकों को विशेष प्रशिक्षण भी दिया जाएगा।",
+      "tags": [
+        "news",
+        "long",
+        "education"
+      ],
+      "difficulty": 2,
+      "notes": "Two-sentence education policy story"
+    },
+    {
+      "id": "LN-EN-003",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "The weather department has warned of heavy rain in Mumbai and Thane on Thursday. Schools have been ordered to stay closed for two days.",
+      "tags": [
+        "news",
+        "long",
+        "weather"
+      ],
+      "difficulty": 2,
+      "notes": "Weather bulletin"
+    },
+    {
+      "id": "LN-EN-004",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "Indian Railways will extend the Vande Bharat Express from Pune to Nagpur. The new service starts on 12 March at 7 a.m.",
+      "tags": [
+        "news",
+        "long",
+        "railway"
+      ],
+      "difficulty": 3,
+      "notes": "Railway announcement"
+    },
+    {
+      "id": "LN-EN-005",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "Dr. Sunita Rao said the new hospital will have 120 beds and a 24-hour emergency unit. It opens in the first week of next month.",
+      "tags": [
+        "news",
+        "long",
+        "health"
+      ],
+      "difficulty": 3,
+      "notes": "Hospital announcement"
+    },
+    {
+      "id": "LN-EN-006",
+      "category": "long-narration",
+      "language": "en-IN",
+      "useCase": "news",
+      "text": "The Ministry of Education says every government school will get a digital library from the next session. Teachers will receive special training as well.",
+      "tags": [
+        "news",
+        "long",
+        "education"
+      ],
+      "difficulty": 2,
+      "notes": "Education policy story"
+    },
+    {
+      "id": "LN-TA-003",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "வானிலை ஆய்வுத்துறை வெள்ளிக்கிழமை மும்பை மற்றும் தாணேவில் கனமழை பெய்யும் என்று எச்சரித்துள்ளது. பள்ளிகள் இரண்டு நாட்களுக்கு மூடப்படும் என்று அறிவிப்பு வந்துள்ளது.",
+      "tags": [
+        "news",
+        "long",
+        "weather"
+      ],
+      "difficulty": 3,
+      "notes": "Two-sentence Tamil weather bulletin"
+    },
+    {
+      "id": "LN-TA-004",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "இந்திய ரயில்வே வந்தே பாரத் எக்ஸ்பிரஸ் சேவையை புனேவிலிருந்து நாக்பூர் வரை நீட்டிக்கிறது. புதிய சேவை மார்ச் 12 அன்று காலை 7 மணிக்கு தொடங்கும்.",
+      "tags": [
+        "news",
+        "long",
+        "railway"
+      ],
+      "difficulty": 3,
+      "notes": "Tamil railway announcement"
+    },
+    {
+      "id": "LN-TA-005",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "டாக்டர் சுனிதா ராவ் கூறுகையில், புதிய மருத்துவமனையில் 120 படுக்கைகள் மற்றும் 24 மணி நேர அவசர சேவை இருக்கும். அடுத்த மாதம் முதல் வாரத்தில் திறக்கப்படும்.",
+      "tags": [
+        "news",
+        "long",
+        "health"
+      ],
+      "difficulty": 3,
+      "notes": "Tamil hospital announcement"
+    },
+    {
+      "id": "LN-TA-006",
+      "category": "long-narration",
+      "language": "ta-IN",
+      "useCase": "news",
+      "text": "கல்வி அமைச்சகம் அடுத்த ஆண்டு முதல் அனைத்து அரசு பள்ளிகளிலும் டிஜிட்டல் நூலகம் அமைக்கும் என்று அறிவித்துள்ளது. ஆசிரியர்களுக்கு சிறப்பு பயிற்சியும் வழங்கப்படும்.",
+      "tags": [
+        "news",
+        "long",
+        "education"
+      ],
+      "difficulty": 3,
+      "notes": "Tamil education policy story"
+    },
+    {
+      "id": "CV-HI-003",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "billing",
+      "text": "SPEAKER_1: नमस्ते, आपका पिछला बिल अभी तक नहीं आया।\nSPEAKER_2: मैंने कल ही UPI से ₹1,280 भेजे थे।\nSPEAKER_1: धन्यवाद, रेफरेंस नंबर बता दीजिए।\nSPEAKER_2: रेफरेंस 7 3 4 9 2 1 है।",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "billing"
+      ],
+      "difficulty": 3,
+      "notes": "4-turn billing call with amount and OTP-like reference"
+    },
+    {
+      "id": "CV-HI-004",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "delivery",
+      "text": "SPEAKER_1: आपका पार्सल आज शाम 6 बजे पहुँच जाएगा।\nSPEAKER_2: घर पर कोई नहीं है, क्या कल दे सकते हैं?\nSPEAKER_1: हाँ, कल सुबह 10 बजे ठीक है?\nSPEAKER_2: ठीक है, पता बदलने की ज़रूरत नहीं।",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "delivery"
+      ],
+      "difficulty": 2,
+      "notes": "Delivery reschedule dialogue"
+    },
+    {
+      "id": "CV-HI-005",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "support",
+      "text": "SPEAKER_1: आपके खाते से ₹4,500 निकाले गए हैं, क्या आपने किया?\nSPEAKER_2: नहीं, मैंने तो नहीं किया!\nSPEAKER_1: कार्ड ब्लॉक कर देता हूँ, नया कार्ड 5 दिन में आएगा।\nSPEAKER_2: जल्दी करिए, धन्यवाद।",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "banking"
+      ],
+      "difficulty": 3,
+      "notes": "Fraud-alert phone call"
+    },
+    {
+      "id": "CV-HI-006",
+      "category": "conversation",
+      "language": "hi-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: डॉक्टर सुब्रमण्यम आज शाम छह बजे उपलब्ध हैं।\nSPEAKER_2: छह बजे हो जाएगा, मैं समय पर पहुँच जाऊँगा।\nSPEAKER_1: ठीक है, आपका नाम और फोन नंबर बता दें।\nSPEAKER_2: राहुल शर्मा, नंबर 9 8 7 6 5 4 3 2 1 0।",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "appointment"
+      ],
+      "difficulty": 3,
+      "notes": "Appointment booking with name and phone digits"
+    },
+    {
+      "id": "CV-EN-003",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "billing",
+      "text": "SPEAKER_1: Hello, I can see an unpaid bill of ₹1,280 on your account.\nSPEAKER_2: I paid it yesterday through UPI.\nSPEAKER_1: Could you share the UPI reference number?\nSPEAKER_2: Yes, it is 7 3 4 9 2 1.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "billing"
+      ],
+      "difficulty": 3,
+      "notes": "4-turn billing call"
+    },
+    {
+      "id": "CV-EN-004",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "delivery",
+      "text": "SPEAKER_1: Your parcel will arrive today at 6 p.m.\nSPEAKER_2: Nobody is home — can you deliver it tomorrow?\nSPEAKER_1: Tomorrow at 10 a.m. works?\nSPEAKER_2: That's perfect, the address is the same.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "delivery"
+      ],
+      "difficulty": 2,
+      "notes": "Delivery reschedule dialogue"
+    },
+    {
+      "id": "CV-EN-005",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "support",
+      "text": "SPEAKER_1: A payment of ₹4,500 was made from your account. Did you authorise it?\nSPEAKER_2: No, I didn't make that payment!\nSPEAKER_1: I will block your card and send a new one in 5 days.\nSPEAKER_2: Please do it quickly, thank you.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "banking"
+      ],
+      "difficulty": 3,
+      "notes": "Fraud-alert call"
+    },
+    {
+      "id": "CV-EN-006",
+      "category": "conversation",
+      "language": "en-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: Dr. Subramanyam is free today at 6 p.m.\nSPEAKER_2: 6 p.m. works for me.\nSPEAKER_1: Please share your name and phone number.\nSPEAKER_2: Rahul Sharma, 9 8 7 6 5 4 3 2 1 0.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "appointment"
+      ],
+      "difficulty": 3,
+      "notes": "Appointment booking with name and phone digits"
+    },
+    {
+      "id": "CV-TA-003",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "billing",
+      "text": "SPEAKER_1: வணக்கம், உங்கள் கடைசி பில் ₹1,280 இன்னும் நிலுவையில் உள்ளது.\nSPEAKER_2: நான் நேற்றே UPI-ல் கட்டிவிட்டேனே.\nSPEAKER_1: UPI reference number சொல்ல முடியுமா?\nSPEAKER_2: ஆம், 7 3 4 9 2 1.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "billing"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish billing dialogue"
+    },
+    {
+      "id": "CV-TA-004",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "delivery",
+      "text": "SPEAKER_1: உங்கள் parcel இன்று மாலை 6 மணிக்கு வரும்.\nSPEAKER_2: வீட்டில் யாரும் இல்லை, நாளைக்கு கொண்டு வர முடியுமா?\nSPEAKER_1: நாளை காலை 10 மணிக்கு சரியா?\nSPEAKER_2: சரி, முகவரி அதேதான்.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "delivery"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish delivery reschedule"
+    },
+    {
+      "id": "CV-TA-005",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "support",
+      "text": "SPEAKER_1: உங்கள் கணக்கிலிருந்து ₹4,500 பணம் எடுக்கப்பட்டுள்ளது, நீங்கள்தானா?\nSPEAKER_2: இல்லை, நான் எடுக்கவில்லை!\nSPEAKER_1: Card-ஐ block செய்து, 5 நாட்களில் புதிய card அனுப்புவேன்.\nSPEAKER_2: சீக்கிரம் செய்யுங்கள், நன்றி.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "banking"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish fraud-alert dialogue"
+    },
+    {
+      "id": "CV-TA-006",
+      "category": "conversation",
+      "language": "ta-IN",
+      "useCase": "appointment",
+      "text": "SPEAKER_1: டாக்டர் சுப்பிரமணியம் இன்று மாலை 6 மணிக்கு free-யாக இருக்கிறார்.\nSPEAKER_2: 6 மணி எனக்கு சரியாக இருக்கும்.\nSPEAKER_1: உங்கள் பெயரும் ஃபோன் நம்பரும் சொல்லுங்கள்.\nSPEAKER_2: ராகுல் சர்மா, 9 8 7 6 5 4 3 2 1 0.",
+      "tags": [
+        "dialogue",
+        "2-speaker",
+        "appointment"
+      ],
+      "difficulty": 3,
+      "notes": "Tanglish appointment dialogue"
     }
   ]
 }

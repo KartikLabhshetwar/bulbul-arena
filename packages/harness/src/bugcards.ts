@@ -19,7 +19,7 @@ const SEVERITY_TITLES: Record<FailureReason, string> = {
   wrong_number: "Numbers / amounts misread",
   wrong_name: "Names or places mispronounced",
   tag_leak: "Control tag was spoken aloud",
-  high_wer: "Transcript badly differs from prompt",
+  high_wer: "Round-trip transcript differs (check STT script/words)",
   mid_wer: "Noticeable transcription errors",
   leading_silence: "Long silence before speech starts",
   clipping: "Audio clipping",

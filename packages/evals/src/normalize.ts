@@ -406,17 +406,29 @@ function canonicalizeDates(s: string): string {
 const CURRENCY_WORDS =
   /(?:रुपये|रुपए|रुपया|रुपयों|ரூபீஸ்|ருபீஸ்|ரூபாய்|ருபாய்|రూపాయలు|రూపాయి|ರೂಪಾಯಿ|രൂപ|টাকা|রুপি|રૂપિયા|ਰੁਪਏ|rupaye|rupaya|rupay)/g;
 
-/** Collapse a run of ≥4 single-digit tokens into one number ("4 8 2 7 1 5" -> "482715"). */
+/**
+ * Canonicalise digit sequences so spoken and printed forms meet:
+ *  - ≥4 single-digit tokens collapse ("4 8 2 7 1 5" -> "482715")
+ *  - phone-like digit runs with ≥7 digits collapse ("1800 123 4567" and
+ *    "1 8 0 0 1 2 3 4 5 6 7" both -> "18001234567")
+ *  - "9 25" (decimal/percentage) and "5 30" (clock) stay separate.
+ */
 function collapseDigitRuns(s: string): string {
   const toks = s.split(" ").filter(Boolean);
   const out: string[] = [];
   let i = 0;
   while (i < toks.length) {
-    if (/^\d$/.test(toks[i]!)) {
+    if (/^\d+$/.test(toks[i]!)) {
       let j = i;
-      while (j < toks.length && /^\d$/.test(toks[j]!)) j++;
-      if (j - i >= 4) out.push(toks.slice(i, j).join(""));
-      else out.push(...toks.slice(i, j));
+      let digitCount = 0;
+      while (j < toks.length && /^\d+$/.test(toks[j]!)) {
+        digitCount += toks[j]!.length;
+        j++;
+      }
+      const run = toks.slice(i, j);
+      const allSingle = run.every((t) => t.length === 1);
+      if ((allSingle && run.length >= 4) || digitCount >= 7) out.push(run.join(""));
+      else out.push(...run);
       i = j;
       continue;
     }
@@ -430,6 +442,8 @@ export function normalizeText(input: string): string {
   let s = input.normalize("NFC").toLowerCase();
   s = toAsciiDigits(s);
   s = s.replace(ZERO_WIDTH, "");
+  // Tamil transliteration variants for the same consonant cluster (லக்ஷ்மி ~ லட்சுமி).
+  s = s.replace(/க்ஷ/g, "ட்ச");
   s = s.replace(/₹/g, " rs ");
   s = s.replace(/\b(?:rs|inr)\.?(?=\s|\d|$)/g, " rs ");
   s = s.replace(/\brupees?\b/g, " rs ");
@@ -445,6 +459,10 @@ export function normalizeText(input: string): string {
   s = s.replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ");
   s = s.replace(/\s+/g, " ").trim();
   s = convertNumberWords(s);
+  // Ordinal suffixes ("5th", "5-ஆம்", "5वें") read the same as the cardinal number.
+  s = s.replace(/\b(\d+)(?:st|nd|rd|th)\b/g, "$1");
+  s = s.replace(/(\d+)\s*(?:ஆம்|ாம்|வது)/g, "$1");
+  s = s.replace(/(\d+)\s*(?:वें|वीं|वाँ|वां)/g, "$1");
   s = collapseDigitRuns(s);
   s = canonicalizeDates(s);
   return s;

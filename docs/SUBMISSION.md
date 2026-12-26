@@ -24,10 +24,10 @@ ssh -o StrictHostKeyChecking=no -R 80:localhost:3000 nokey@localhost.run
 
 ## What is in the submission
 
-- **36 prompts** (6 categories × 3 languages: hi-IN, en-IN, ta-IN) → **72 clips** (Bulbul v4 Pro vs Bulbul v4 Flash), same voices and generation settings.
+- **108 prompts** (6 categories × 3 languages: hi-IN, en-IN, ta-IN × 6 each) → **216 clips** (Bulbul v4 Pro vs Bulbul v4 Flash), same voices and generation settings.
 - **Auto evals**: Saaras v4 round-trip WER/CER, critical-token accuracy (amounts, dates, OTPs, names, Latin words in code-mix), WAV signal checks (leading/trailing silence, clipping, peak/RMS, duration drift, latency), composite score 0–100.
 - **Blind Arena**: A/B clips with hidden model identities, optional reason tags, votes stored per rater; Bradley–Terry Elo on 1000-anchor with 300-resample bootstrap 95% CIs.
-- **Bug cards**: 2 reproducible cards currently open (see below); facts computed deterministically, Saaras `verbatim` cross-check, 105B suggested fix.
+- **Bug cards**: **6 reproducible P0 cards** currently open (see below); facts computed deterministically, Saaras `verbatim` cross-check, 105B suggested fix.
 - **Docs**: `docs/EVALS.md` (metrics + protocol), `docs/ARCHITECTURE.md` (system), `docs/BUILD_PLAN.md` (plan).
 - **Products used in code (leaderboard verified products, max 3 × 10 pts)**:
   1. **Bulbul** — `bulbul:v4-pro`, `bulbul:v4-flash` (`packages/harness/src/config.ts`, runs in `local.db`)
@@ -45,7 +45,8 @@ ssh -o StrictHostKeyChecking=no -R 80:localhost:3000 nokey@localhost.run
    - Prompt (en-IN): `The total is ₹12,480. Pay before 28 February 2027 to avoid a ₹350 late fee.`
    - Both `transcribe` and `verbatim` transcripts: `The total is twelve thousand four hundred and ninety rupees...`
    - Flash reads **12,480 as 12,490**; Bulbul v4 Pro reads it correctly (`twelve thousand four hundred and eighty`). Suggest checking number verbalisation for 5-digit amounts ending in `80`.
-3. **Aggregate snapshot (36 prompts, 72 clips)** — auto score (0–100): Bulbul v4 Pro **97.1** vs v4 Flash **96.4**; mean WER 1.8% vs 3.2%. Human votes: 1 so far (arena needs listeners).
+3. **Round-trip STT code-mix script changes (P0, STT, 4 cards)** — `CV-HI-003` and `CV-TA-006` (both models): Saaras `codemix` switches Hindi/Tamil loanwords to Latin (`बिल`→`bill`, `रेफरेंस नंबर`→`reference number`, `டாக்டர்`→`Doctor`, phone/name script), while `verbatim` keeps the spoken script. Labelled STT script/word, not TTS.
+4. **Aggregate snapshot (108 prompts, 216 clips)** — auto score (0–100): Bulbul v4 Pro **96.7** vs v4 Flash **96.6**; mean round-trip WER 2.9% vs 3.6%, CER 1.1% vs 1.5%, critical-token accuracy 98.9% vs 99.5%. Human votes: 1 so far (arena needs listeners).
 
 ## Feedback form copy (2 submissions × 5 pts)
 
@@ -54,7 +55,7 @@ Open the Tally feedback form linked on the hackathon site and submit two separat
 **Entry 1 — Saaras v4 STT (digit-mode vs verbatim):**
 
 > Product: Saaras v4 (`saaras:v4`)
-> What I built: round-trip evaluation of Bulbul TTS across 36 prompts (hi/en/ta) using Saaras v4 with `mode=auto` (codemix/transcribe) and a `verbatim` cross-check.
+> What I built: round-trip evaluation of Bulbul TTS across 108 prompts (hi/en/ta) using Saaras v4 with `mode=auto` (codemix/transcribe) and a `verbatim` cross-check.
 > Bug: on ta-IN audio saying ₹850 (`எண்ணூற்று ஐம்பது`), `mode=codemix` and `mode=transcribe` return `₹250` while `mode=verbatim` returns `எண்ணூற்று ஐம்பது`. Reproduce with prompt id CM-TA-001 (clip BUG-eebd71362b35 in my repo). Expected `850` in the digit-mode transcript.
 > Also: `keyterms` works only on `saaras:v4` but fails with 400 on `saaras:v3` (error is clear, good), and Tamil month words in prompts (`ஜனவரி`) come back as `January` in codemix — documenting the intended mode for mixed-script prompts would help.
 > Link: https://github.com/KartikLabhshetwar/bulbul-arena/blob/main/data/reports/bug_cards.md
@@ -74,7 +75,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 **Post 1 (X, attach a screenshot of the bug cards page):**
 
 > We tried to break Sarvam's new Bulbul v4 Pro — in public.
-> 36 hard prompts × 3 languages → 72 clips, blind A/B voting + Saaras round-trip evals + reproducible bug cards.
+> 108 hard prompts × 3 languages → 216 clips, blind A/B voting + Saaras round-trip evals + reproducible bug cards.
 > Found a ₹850 → ₹250 Tamil STT bug and a ₹12,480 → 12,490 TTS misread.
 > Live: https://bulbul-arena.kartik-labhshetwar.workers.dev
 > Code: https://github.com/KartikLabhshetwar/bulbul-arena
@@ -92,7 +93,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 
 | Time | Shot | Narration |
 |---|---|---|
-| 0–7s | Dashboard hero + stats (36/36 prompts, 72 clips, 2 bug cards) | "We tried to break Sarvam's newest voice, in public. 36 hard prompts across Hindi, English-India and Tamil, 72 clips, two models." |
+| 0–7s | Dashboard hero + stats (108/108 prompts, 216 clips, 6 bug cards) | "We tried to break Sarvam's newest voice, in public. 108 hard prompts across Hindi, English-India and Tamil, 216 clips, two models." |
 | 7–18s | Scoreboard table + category/language tables | "Bulbul v4 Pro vs v4 Flash: auto scores, WER, CER, critical-token accuracy — and every category broken out." |
 | 18–32s | Blind Arena: play A, play B, vote, reveal, Elo panel moves | "Listeners vote blind on the same sentence. Models are revealed after the vote. Votes become a Bradley–Terry Elo with bootstrap confidence intervals." |
 | 32–46s | Bug cards page: expand both cards and play failing clip | "Every failure becomes a reproducible bug card. A verbatim re-transcription tells whether Bulbul or Saaras failed: we caught a Tamil ₹850→₹250 STT bug and a ₹12,480→12,490 TTS misread." |

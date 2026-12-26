@@ -55,6 +55,16 @@ describe("evaluateTranscript", () => {
     expect(r.wer).toBe(0);
   });
 
+  test("phone-number groups match spoken digit words", () => {
+    const res = evaluateTranscript({
+      promptText: "Call 1800 123 4567 for help.",
+      transcript: "Call one eight zero zero one two three four five six seven for help.",
+    });
+    expect(res.wer).toBe(0);
+    expect(res.numbersOk).toBe(true);
+    expect(res.criticalTokenAcc).toBe(1);
+  });
+
   test("word-spelled OTP and time still match critical tokens", () => {
     const otp = evaluateTranscript({
       promptText: "Your OTP is 4 8 2 7 1 5, valid for 120 seconds. Please do not share it.",

@@ -7,7 +7,7 @@ Cloudflare account: `kartik.labhshetwar@gmail.com` (Workers Paid plan).
 
 - `wrangler.jsonc` (repo root) declares one Container (`BulbulArenaContainer`, `durable_object` scheduling policy, image built from `./Dockerfile`) and a Durable Object binding (`BULBUL_ARENA`) with SQLite storage.
 - `cloudflare/src/index.ts` is the Worker entrypoint. Every request is forwarded by name to the single Container instance (`getByName("main")`), which runs the existing Bun/Hono server from the Docker image on port 3000 (UI + tRPC + clip audio on one origin).
-- The Docker image builds the web app, server bundle, and bakes `local.db` + `data/clips` (72 runs, 2 bug cards, votes snapshot at deploy time). `apps/server/.env` is excluded by `.dockerignore` — the real Sarvam API key is **not** in the image (harness runs locally; the web app only reads the DB).
+- The Docker image builds the web app, server bundle, and bakes `local.db` + `data/clips` (216 runs = 108 prompts × 2 models, 6 P0 bug cards, votes snapshot at deploy time). `apps/server/.env` is excluded by `.dockerignore` — the real Sarvam API key is **not** in the image (harness runs locally; the web app only reads the DB).
 
 Deploy from the repo root:
 

@@ -65,6 +65,19 @@ describe("normalizeText", () => {
     expect(normalizeText("எட்டு நிமிடங்களுக்கு")).toBe("8 நிமிடங்களுக்கு");
   });
 
+  test("phone groups, spaced digits and ordinals canonicalise", () => {
+    expect(normalizeText("Call 1800 123 4567 for help.")).toBe("call 18001234567 for help");
+    expect(normalizeText("Call one eight zero zero one two three four five six seven.")).toBe(
+      "call 18001234567",
+    );
+    expect(normalizeText("deducted on the 5th of every month")).toBe(
+      "deducted on the 5 of every month",
+    );
+    expect(normalizeText("EMI 5-ஆம் தேதி")).toBe("emi 5 தேதி");
+    expect(normalizeText("5ஆம் தேதி")).toBe("5 தேதி");
+    expect(normalizeText("லக்ஷ்மி")).toBe("லட்ச்மி");
+  });
+
   test("tokenize splits a normalised string", () => {
     expect(tokenize("a b  c")).toEqual(["a", "b", "c"]);
     expect(tokenize("")).toEqual([]);

@@ -106,10 +106,17 @@ export function matchCriticalTokens(
     let found = false;
     switch (spec.kind) {
       case "amount":
-      case "number":
       case "percent":
       case "latin":
         found = hypTokens.has(spec.normalized) || containsTokenSequence(normalizedTranscript, spec.normalized);
+        break;
+      case "number":
+        // Phone/helpline groups ("1800 123 4567") are canonicalised in transcripts to one
+        // digit run ("18001234567"), so parts of a >=3-digit number may match inside a token.
+        found =
+          hypTokens.has(spec.normalized) ||
+          containsTokenSequence(normalizedTranscript, spec.normalized) ||
+          (spec.normalized.length >= 3 && hypTokenList.some((t) => t.includes(spec.normalized)));
         break;
       case "otp": {
         const digits = spec.normalized.replace(/\D/g, "");

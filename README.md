@@ -16,16 +16,17 @@ We push Bulbul v4 Pro's new voices to the limit across Indian languages, score t
 - [x] Monorepo scaffolded with `create-better-t-stack` (Bun + TanStack Router + Hono + tRPC + Drizzle/SQLite)
 - [x] Plan: `docs/BUILD_PLAN.md`, architecture (`docs/ARCHITECTURE.md`), eval spec (`docs/EVALS.md`)
 - [x] DB schema for models, prompts, runs, auto-evals, votes, MOS, bug reports
-- [x] Corpus: 36 prompts (6 categories × 3 languages × 2) with `critical` annotations
-- [x] **`packages/evals`**: normalization (en/hi/ta numbers, dates, currency, tags), WER/CER, fuzzy critical names, WAV signal metrics, composite score, CER-corroborated flags, Bradley–Terry Elo + bootstrap, Krippendorff α — 90 tests
+- [x] Corpus: **108 prompts** (6 categories × 3 languages × 6) with `critical` annotations
+- [x] **`packages/evals`**: normalization (en/hi/ta numbers, dates, currency, tags, phone groups, ordinals, Tamil clusters), WER/CER, fuzzy critical names, WAV signal metrics, composite score, CER-corroborated flags, Bradley–Terry Elo + bootstrap, Krippendorff α — 92 tests
 - [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), auto STT mode, resumable runner, dialogue concat, verbatim-checked bug cards, offline `--regrade`, CSV + Markdown reports
-- [x] Live run with credits: 72 clips, auto-evals, regrade pipeline, bug cards
+- [x] Live run with credits: **216 clips** (108 prompts × 2 models), 216 auto-evals, **6 P0 bug cards**, full regrade pipeline
 - [x] Web app: dashboard, blind arena (votes → Elo + CI), bug cards, methodology
 - [x] Single-origin deploy build (Hono serves web dist + tRPC + clips) + Dockerfile
 - [x] **Deployed on Cloudflare Containers** (Worker + Durable Object + single Container) — live at https://bulbul-arena.kartik-labhshetwar.workers.dev
 - [x] Vote/MOS snapshot → Durable Object storage, restored after container cold start (see `docs/DEPLOYMENT.md`)
 - [ ] Collect real human arena votes
-- [ ] Optional: grow corpus beyond 36 prompts
+- [x] Corpus expanded to 108 prompts / 216 clips (3× previous seed)
+- [ ] Optional: grow corpus beyond 108 prompts
 - [x] Web pages: `/`, `/arena`, `/bugs`, `/methodology` (verified in browser; Blind Arena vote flow + Elo verified)
 - [ ] Demo video + final submission (copy in `docs/SUBMISSION.md`)
 
