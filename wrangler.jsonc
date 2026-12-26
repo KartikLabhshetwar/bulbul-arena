@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bulbul-arena",
+  "main": "cloudflare/src/index.ts",
+  "upload_source_maps": true,
+  "compatibility_date": "2026-12-25",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "BulbulArenaContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "BULBUL_ARENA",
+        "class_name": "BulbulArenaContainer"
+      }
+    ]
+  },
+  "exports": {
+    "BulbulArenaContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}

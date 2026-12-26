@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { mosRatings, votes as votesTable } from "@bulbul-arena/db";
 import { appRouter } from "@bulbul-arena/api/routers/index";
 import { trpcServer } from "@hono/trpc-server";
 import { Hono } from "hono";
@@ -10,6 +11,7 @@ import { logger } from "hono/logger";
 
 import { createContext } from "./context";
 import { ENV } from "./env.server";
+import { db } from "./services";
 
 const app = new Hono();
 
@@ -32,6 +34,36 @@ app.use(
     },
   }),
 );
+
+// Container readiness probe (Cloudflare Containers Worker waits for this before routing).
+app.get("/health", (c) => c.text("ok"));
+
+// Cloudflare Containers disk is ephemeral: the Durable Object snapshots mutable rows
+// (arena votes, MOS ratings) into its own storage after each vote and restores them
+// after a container cold start. Header gates the endpoints from public traffic.
+const internalHeader = "x-bulbul-internal";
+app.get("/internal/state", async (c) => {
+  if (c.req.header(internalHeader) !== "1") return c.text("Not found", 404);
+  const [votesRows, mosRows] = await Promise.all([
+    db.select().from(votesTable),
+    db.select().from(mosRatings),
+  ]);
+  return c.json({ votes: votesRows, mosRatings: mosRows });
+});
+app.post("/internal/state", async (c) => {
+  if (c.req.header(internalHeader) !== "1") return c.text("Not found", 404);
+  const body = (await c.req.json()) as {
+    votes?: (typeof votesTable.$inferInsert)[];
+    mosRatings?: (typeof mosRatings.$inferInsert)[];
+  };
+  for (const row of body.votes ?? []) {
+    await db.insert(votesTable).values(row).onConflictDoNothing();
+  }
+  for (const row of body.mosRatings ?? []) {
+    await db.insert(mosRatings).values(row).onConflictDoNothing();
+  }
+  return c.json({ ok: true, votes: body.votes?.length ?? 0, mosRatings: body.mosRatings?.length ?? 0 });
+});
 
 const CLIPS_DIR = path.resolve(import.meta.dir, "../../..", "data", "clips");
 
@@ -83,4 +115,7 @@ if (existsSync(path.join(WEB_DIST, "index.html"))) {
   app.get("/", (c) => c.text("OK"));
 }
 
-export default app;
+// Explicit serve: Bun's default export auto-serve bound to localhost, which Cloudflare
+// Containers' TCP port forwarding cannot reach. Listen on all interfaces instead.
+const port = Number(process.env.PORT ?? 3000);
+Bun.serve({ port, hostname: "0.0.0.0", fetch: app.fetch });

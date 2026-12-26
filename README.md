@@ -3,7 +3,7 @@
 **Blind-preference arena + torture suite for Sarvam's Bulbul v4 Pro.**
 Built for the **Sarvam Year-End Hackathon (Dec 25–30, 2026)** — main track: **Beta Testers**.
 
-**Live site:** https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app · **Submission pack:** [`docs/SUBMISSION.md`](docs/SUBMISSION.md)
+**Live site (Cloudflare Containers):** https://bulbul-arena.kartik-labhshetwar.workers.dev · **Submission pack:** [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · **Deploy runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
 We push Bulbul v4 Pro's new voices to the limit across Indian languages, score them with blind human votes (Bradley–Terry Elo) and Saaras round-trip metrics, and turn every failure into a reproducible **bug card** for the Sarvam team.
 
@@ -21,9 +21,10 @@ We push Bulbul v4 Pro's new voices to the limit across Indian languages, score t
 - [x] **`packages/harness`**: Sarvam client (Bulbul / Saaras / Sarvam 105B), auto STT mode, resumable runner, dialogue concat, verbatim-checked bug cards, offline `--regrade`, CSV + Markdown reports
 - [x] Live run with credits: 72 clips, auto-evals, regrade pipeline, bug cards
 - [x] Web app: dashboard, blind arena (votes → Elo + CI), bug cards, methodology
-- [x] Single-origin deploy build (Hono serves web dist + tRPC + clips) + Dockerfile; live via tunnel
-- [ ] Collect human arena votes (1 vote so far from rendering check)
-- [ ] Permanent host deploy (Railway/Render/Fly — needs account login)
+- [x] Single-origin deploy build (Hono serves web dist + tRPC + clips) + Dockerfile
+- [x] **Deployed on Cloudflare Containers** (Worker + Durable Object + single Container) — live at https://bulbul-arena.kartik-labhshetwar.workers.dev
+- [x] Vote/MOS snapshot → Durable Object storage, restored after container cold start (see `docs/DEPLOYMENT.md`)
+- [ ] Collect real human arena votes
 - [ ] Optional: grow corpus beyond 36 prompts
 - [x] Web pages: `/`, `/arena`, `/bugs`, `/methodology` (verified in browser; Blind Arena vote flow + Elo verified)
 - [ ] Demo video + final submission (copy in `docs/SUBMISSION.md`)

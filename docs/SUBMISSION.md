@@ -4,9 +4,9 @@ Everything needed to submit, collect leaderboard points, and record the demo.
 
 ## Links
 
-- Live site (single-origin: web + API + clips): https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app
-  - ngrok free tier shows one "Visit Site" interstitial on first open; click once.
-  - Backup tunnel (no interstitial, slower): `https://<current>.app.lhr.life` — see `bun run dev` or the SSH command below.
+- Live site (Cloudflare Containers — single origin: web + API + clips): https://bulbul-arena.kartik-labhshetwar.workers.dev
+  - First request after 10 min idle cold-starts the container (~10s); subsequent loads are fast. Votes survive restarts via Durable Object snapshot.
+  - Deploy runbook: `docs/DEPLOYMENT.md`.
 - Repository (public): https://github.com/KartikLabhshetwar/bulbul-arena
 - Track to pick at final submission: **Beta Testers — Bulbul v4 Pro** (special track)
 - Discord: https://discord.com/invite/5rAsykttcs
@@ -19,7 +19,6 @@ bun install
 bun run --filter web build && bun run --filter server build
 cd apps/server && PORT=3000 bun dist/index.mjs
 # tunnel (optional):
-ngrok http 3000
 ssh -o StrictHostKeyChecking=no -R 80:localhost:3000 nokey@localhost.run
 ```
 
@@ -77,7 +76,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 > We tried to break Sarvam's new Bulbul v4 Pro — in public.
 > 36 hard prompts × 3 languages → 72 clips, blind A/B voting + Saaras round-trip evals + reproducible bug cards.
 > Found a ₹850 → ₹250 Tamil STT bug and a ₹12,480 → 12,490 TTS misread.
-> Live: https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app
+> Live: https://bulbul-arena.kartik-labhshetwar.workers.dev
 > Code: https://github.com/KartikLabhshetwar/bulbul-arena
 > @SarvamAI @SarvamForDevs #BuildWithSarvam #SarvamAI
 
@@ -85,7 +84,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 
 > Which Bulbul voice sounds better — v4 Pro or v4 Flash? Vote blind in the Bulbul Arena and watch the Elo update with 95% CIs.
 > 6 categories, 3 Indian languages, code-mix, names, ₹ amounts, OTPs, emotion and two-speaker calls. Method + numbers are all reproducible.
-> https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app/arena
+> https://bulbul-arena.kartik-labhshetwar.workers.dev/arena
 > Built for the Sarvam Year-End Hackathon — Beta Testers track.
 > @SarvamAI @SarvamForDevs #BuildWithSarvam
 
@@ -111,7 +110,7 @@ Post via X/LinkedIn, then add each link with the site's "Add a social post" form
 
 - Main track: **Beta Testers — Bulbul v4 Pro** (only one track can win; this is the one).
 - Repo: https://github.com/KartikLabhshetwar/bulbul-arena
-- Live link: https://052a-2401-4900-1c2d-7a93-7dc5-30f1-7967-413.ngrok-free.app
+- Live link: https://bulbul-arena.kartik-labhshetwar.workers.dev
 - Demo video: record with the script above, include the live link.
 
-> Note: the ngrok/localhost.run URLs are tunnels to this machine. For a permanent link, deploy with `Dockerfile` to Railway/Render/Fly (needs your account login): `railway login && railway up`, or any host with Bun. The container serves web + API + clips on one port and ships the SQLite snapshot (`local.db`).
+> Note: the live URL is a Cloudflare Worker + Container deployed with `bun run deploy:cf` (Wrangler). It serves web + API + clips on one port and ships the SQLite snapshot (`local.db`); new arena votes are snapshotted into Durable Object storage after each vote and restored after cold starts. See `docs/DEPLOYMENT.md`.

@@ -4,7 +4,8 @@
   "workspaces": {
     "packages": [
       "apps/*",
-      "packages/*"
+      "packages/*",
+      "cloudflare"
     ],
     "catalog": {
       "zod": "^4.6.7",
@@ -39,16 +40,20 @@
     "db:generate": "bun run --filter @bulbul-arena/db db:generate",
     "db:migrate": "bun run --filter @bulbul-arena/db db:migrate",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
-    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "deploy:cf": "WRANGLER_HIDE_BANNER=true wrangler deploy",
+    "dev:cf": "wrangler dev"
   },
   "dependencies": {
     "zod": "catalog:"
   },
   "devDependencies": {
     "@bulbul-arena/config": "workspace:*",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/bun": "catalog:",
     "typescript": "catalog:",
-    "varlock": "catalog:"
+    "varlock": "catalog:",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "bun@1.4.5"
 }
